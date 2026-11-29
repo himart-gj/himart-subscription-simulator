@@ -19,14 +19,15 @@ describe('Meta Ad Reverse-Funnel UX & Split Multi-Add / Consult Actions', () => 
     expect(inlineFormSource).toContain('trackLeadConversion')
   })
 
-  it('displays card-free main price (카드실적 없어도) prominently and card-added price (카드 실적 추가 시) small underneath', () => {
-    expect(metaHeroSource).toContain('카드실적 없어도')
-    expect(metaHeroSource).toContain('sim.phaseA.afterLifeCareEffective')
-    expect(metaHeroSource).toContain('카드 실적 추가 시')
-    expect(metaHeroSource).toContain('sim.phaseA.effectiveMonthlyPay')
+  it('displays base subscription price openly and gates discounted effective prices behind comparison quote request', () => {
+    expect(metaHeroSource).toContain('sim.phaseA.grossSubscription')
+    expect(metaHeroSource).not.toContain('sim.phaseA.afterLifeCareEffective')
+    expect(metaHeroSource).not.toContain('sim.phaseA.effectiveMonthlyPay')
+    expect(metaHeroSource).toContain('월 ●●,●●●원')
 
-    expect(inlineFormSource).toContain('카드실적 없어도')
-    expect(inlineFormSource).toContain('제휴카드 실적 추가 시')
+    expect(inlineFormSource).toContain('simResult.phaseA.grossSubscription')
+    expect(inlineFormSource).toContain('월 ●●,●●●원')
+    expect(inlineFormSource).toContain('제휴카드 캐시백(전월 실적 조건 충족 시)')
   })
 
   it('splits product card actions into non-scrolling 담기 toggle and 바로 상담 scroll button', () => {

@@ -447,44 +447,34 @@ export function InlineQuickConsultForm({
                   </div>
 
                   <div className="rounded-xl bg-surface border border-ink px-3.5 py-3 space-y-2">
-                    <div className="flex items-center justify-between gap-2 text-xs text-muted">
-                      <span>일반 구독료 합계</span>
-                      <span
-                        className={
-                          simResult.phaseA.lifeCareCashback > 0
-                            ? 'font-semibold line-through whitespace-nowrap'
-                            : 'font-semibold whitespace-nowrap'
-                        }
-                      >
-                        월 {simResult.phaseA.grossSubscription.toLocaleString('ko-KR')}원
+                    <div className="flex items-baseline justify-between gap-2">
+                      <span className="text-xs sm:text-[13px] font-bold text-ink-2">
+                        일반 기본 구독료 합계
                       </span>
+                      <strong className="text-base sm:text-lg font-black text-ink tracking-tight whitespace-nowrap">
+                        월 {simResult.phaseA.grossSubscription.toLocaleString('ko-KR')}원
+                      </strong>
                     </div>
 
-                    <div className="flex flex-wrap items-baseline justify-between gap-2">
-                      <div className="flex items-center gap-1.5">
-                        <span className="text-xs sm:text-[13px] font-extrabold text-accent">
-                          카드실적 없어도
+                    <div className="rounded-lg bg-accent-soft/75 border border-accent-rule px-3 py-2.5 space-y-1.5">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-xs font-extrabold text-accent">
+                          무실적 결합 · 당월 지점 특별 지원 체감가
                         </span>
-                        {simResult.totalLifeCareUnits > 0 && (
-                          <span className="text-[11px] font-bold text-positive">
-                            (프리드 {simResult.totalLifeCareUnits}구좌)
-                          </span>
-                        )}
+                        <strong className="ml-auto text-sm sm:text-base font-black text-accent whitespace-nowrap">
+                          월 ●●,●●●원
+                        </strong>
                       </div>
-                      <strong className="ml-auto text-lg sm:text-xl font-black text-ink tracking-tight whitespace-nowrap">
-                        월 {simResult.phaseA.afterLifeCareEffective.toLocaleString('ko-KR')}원
-                      </strong>
-                    </div>
-
-                    <div className="pt-2 border-t border-dashed border-rule flex items-center justify-between gap-2 text-[11px] text-muted">
-                      <span>제휴카드 실적 추가 시 (-{policy.cardMonthlyCashback.toLocaleString('ko-KR')}원)</span>
-                      <strong className="font-bold text-ink-2 whitespace-nowrap">
-                        월 {simResult.phaseA.effectiveMonthlyPay.toLocaleString('ko-KR')}원
-                      </strong>
+                      <div className="pt-1.5 border-t border-dashed border-accent-rule/70 flex flex-wrap items-center justify-between gap-2 text-[11px] text-ink-2">
+                        <span>제휴카드 캐시백(전월 실적 조건 충족 시) 추가 반영가</span>
+                        <strong className="font-bold text-ink whitespace-nowrap">
+                          연락처 입력 시 비교표 즉시 발송
+                        </strong>
+                      </div>
                     </div>
                   </div>
                   <p className="text-[11px] text-ink-2 leading-snug break-keep">
-                    카드실적 없어도 적용되는 메인 체감가부터 제휴카드 추가 혜택·당월 지점 특별가까지 한눈에 비교되도록 표로 보내드립니다.
+                    성함과 연락처만 남기시면 무실적 결합 체감가와 제휴카드 추가 혜택가, 당월 지점 특별 지원금을 한눈에 비교할 수 있는 표를 카톡·문자로 바로 보내드립니다.
                   </p>
                 </div>
               ) : (

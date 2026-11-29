@@ -16,6 +16,7 @@ interface ProductDetailModalProps {
   policy: PolicyConfig
   ctaLabel?: string
   isSelected?: boolean
+  hideDiscountedPrice?: boolean
   onToggleCartOnly?: (productId: string, term: SubscriptionTerm) => void
   onNavigateProduct: (product: ProductItem) => void
   onChooseProduct: (productId: string, term: SubscriptionTerm) => void
@@ -28,6 +29,7 @@ export function ProductDetailModal({
   policy,
   ctaLabel = '이 가전으로 맞춤 혜택 설계하기',
   isSelected = false,
+  hideDiscountedPrice = false,
   onToggleCartOnly,
   onNavigateProduct,
   onChooseProduct,
@@ -279,48 +281,80 @@ export function ProductDetailModal({
                 </div>
               </div>
 
-              <div className="rounded-lg bg-field px-4 py-3 border border-rule-strong space-y-2">
-                <div className="flex items-center justify-between gap-2 text-xs text-muted">
-                  <span>일반 구독료</span>
-                  <span
-                    className={
-                      sim.phaseA.lifeCareCashback > 0 ? 'line-through font-medium' : 'font-medium'
-                    }
-                  >
-                    월 {formatKRW(sim.phaseA.grossSubscription)}
-                  </span>
-                </div>
-
-                <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <div>
-                    <span className="text-xs sm:text-[13px] font-extrabold text-accent">
-                      카드실적 없어도
+              {hideDiscountedPrice ? (
+                <div className="rounded-lg bg-field px-4 py-3.5 border border-rule-strong space-y-2.5">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span className="text-xs sm:text-[13px] font-bold text-ink-2">
+                      {activeTerm}개월 일반 기본 구독료
                     </span>
-                    <span className="block text-[11px] font-semibold text-positive mt-0.5">
-                      {sim.totalLifeCareUnits > 0
-                        ? `프리드 ${sim.totalLifeCareUnits}구좌 결합 · 만기 100% 환급형`
-                        : '단품 기본 케어 구독'}
+                    <strong className="text-xl sm:text-2xl font-black text-ink tracking-tight whitespace-nowrap">
+                      월 {formatKRW(sim.phaseA.grossSubscription)}
+                    </strong>
+                  </div>
+
+                  <div className="rounded-lg bg-accent-soft/80 border border-accent-rule px-3 py-2.5 space-y-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-extrabold text-accent">
+                        지점 특별 지원 · 최대 혜택 체감가
+                      </span>
+                      <strong className="text-base font-black text-accent whitespace-nowrap">
+                        월 ●●,●●●원
+                      </strong>
+                    </div>
+                    <p className="text-[11px] text-ink-2 leading-snug break-keep">
+                      무실적 결합 혜택과 제휴카드 캐시백(전월 실적 조건 충족 시)이 반영된 최저 체감가는 아래 상담 신청 시 카톡·문자 비교표로 즉시 발송해 드립니다.
+                    </p>
+                  </div>
+
+                  <div className="inline-flex items-center gap-1 text-[11px] text-muted pt-0.5">
+                    <ShieldCheck size={12} aria-hidden="true" className="text-positive" />
+                    <span>최대 5년 무상 A/S·정기 방문케어 포함</span>
+                  </div>
+                </div>
+              ) : (
+                <div className="rounded-lg bg-field px-4 py-3 border border-rule-strong space-y-2">
+                  <div className="flex items-center justify-between gap-2 text-xs text-muted">
+                    <span>일반 구독료</span>
+                    <span
+                      className={
+                        sim.phaseA.lifeCareCashback > 0 ? 'line-through font-medium' : 'font-medium'
+                      }
+                    >
+                      월 {formatKRW(sim.phaseA.grossSubscription)}
                     </span>
                   </div>
-                  <div className="ml-auto text-2xl sm:text-[26px] font-black text-ink tracking-tight whitespace-nowrap">
-                    월 {formatKRW(sim.phaseA.afterLifeCareEffective)}
+
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <div>
+                      <span className="text-xs sm:text-[13px] font-extrabold text-accent">
+                        카드실적 없어도
+                      </span>
+                      <span className="block text-[11px] font-semibold text-positive mt-0.5">
+                        {sim.totalLifeCareUnits > 0
+                          ? `프리드 ${sim.totalLifeCareUnits}구좌 결합 · 만기 100% 환급형`
+                          : '단품 기본 케어 구독'}
+                      </span>
+                    </div>
+                    <div className="ml-auto text-2xl sm:text-[26px] font-black text-ink tracking-tight whitespace-nowrap">
+                      월 {formatKRW(sim.phaseA.afterLifeCareEffective)}
+                    </div>
+                  </div>
+
+                  <div className="pt-2 border-t border-dashed border-rule flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span className="text-muted font-medium">
+                      제휴카드 실적 추가 시 (전월 30만 원 · -{policy.cardMonthlyCashback.toLocaleString('ko-KR')}원)
+                    </span>
+                    <span className="font-bold text-ink-2 whitespace-nowrap">
+                      월 {formatKRW(sim.phaseA.effectiveMonthlyPay)}
+                    </span>
+                  </div>
+
+                  <div className="inline-flex items-center gap-1 text-[11px] text-muted pt-0.5">
+                    <ShieldCheck size={12} aria-hidden="true" className="text-positive" />
+                    <span>최대 5년 무상 A/S·정기 방문케어 포함</span>
                   </div>
                 </div>
-
-                <div className="pt-2 border-t border-dashed border-rule flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <span className="text-muted font-medium">
-                    제휴카드 실적 추가 시 (전월 30만 원 · -{policy.cardMonthlyCashback.toLocaleString('ko-KR')}원)
-                  </span>
-                  <span className="font-bold text-ink-2 whitespace-nowrap">
-                    월 {formatKRW(sim.phaseA.effectiveMonthlyPay)}
-                  </span>
-                </div>
-
-                <div className="inline-flex items-center gap-1 text-[11px] text-muted pt-0.5">
-                  <ShieldCheck size={12} aria-hidden="true" className="text-positive" />
-                  <span>최대 5년 무상 A/S·정기 방문케어 포함</span>
-                </div>
-              </div>
+              )}
             </div>
           )}
         </div>

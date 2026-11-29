@@ -58,9 +58,9 @@ const CURATED_REPRESENTATIVE_IDS = [
 const QUICK_FAQS = [
   {
     id: 'faq-price',
-    question: '왜 혼자 계산하는 것보다 견적표를 받아보는 게 유리한가요?',
+    question: '왜 할인 체감가는 화면에 바로 안 나오고 견적표로 안내되나요?',
     answer:
-      '화면에 표시된 메인 금액은 카드 실적 조건 없이 적용되는 기본 결합 체감가이며, 제휴카드 실적 추가나 다품목 결합, 경기광주점 당월 특별 지원금에 따라 월 부담금이 한 번 더 내려갑니다. 고객님 조건에 꼭 맞는 유리한 안만 추려 비교표로 보내드립니다.',
+      '화면에는 기준이 되는 일반 기본 구독료만 표시되며, 경기광주점 당월 특별 지원금과 무실적 결합 혜택, 제휴카드 캐시백(전월 실적 조건 충족 시)이 반영된 실제 최저 월 체감가는 고객님 조건에 맞춰 카톡·문자 비교표로 투명하게 발송해 드립니다.',
   },
   {
     id: 'faq-call',
@@ -189,11 +189,11 @@ export function MetaAdShowroomHero({
           </div>
 
           <h2 className="text-[24px] sm:text-[32px] font-extrabold text-ink tracking-[-0.03em] leading-[1.24] break-keep">
-            목돈 부담 없이 새 가전 구독, 카드실적 없어도 월 체감가는 얼마일까요?
+            초기 목돈 0원으로 새 가전 구독, 내 조건 최저 체감가는 얼마일까요?
           </h2>
 
           <p className="text-sm sm:text-[15px] text-ink-2 leading-relaxed break-keep">
-            카드 사용실적 부담 없이 적용되는 프리드 결합 기본 체감가를 먼저 확인해 보세요. 관심 품목을 여러 개 담아 한 번에 비교하거나 바로 신청하시면 제휴카드 추가 혜택까지 비교표로 보내드립니다.
+            화면에는 약정 기본 구독료만 먼저 안내해 드리며, 경기광주점 당월 특별 지원금과 무실적 결합·제휴카드 캐시백(전월 실적 조건 충족 시) 최대 혜택 체감가는 비교표 신청 시 카톡·문자로 바로 보내드립니다.
           </p>
         </div>
 
@@ -272,7 +272,7 @@ export function MetaAdShowroomHero({
               id="meta-best-heading"
               className="text-lg sm:text-xl font-bold text-ink tracking-tight"
             >
-              매장 인기 가전 맞춤 혜택 체감가
+              매장 인기 가전 기본 구독료 · 특별 혜택 조회
             </h3>
           </div>
           {selectedCart.length > 0 && (
@@ -382,46 +382,39 @@ export function MetaAdShowroomHero({
                     </button>
                   </div>
 
-                  {/* Main Price (카드실적 없어도) + Small Secondary Card-Spend Price (카드 실적 추가 시) */}
-                  <div className="mt-auto pt-2.5 border-t border-rule space-y-1 tabular-nums">
-                    {sim.phaseA.lifeCareCashback > 0 ? (
-                      <div className="flex items-center justify-between gap-1 text-[10.5px] sm:text-[11px] text-muted">
-                        <span className="whitespace-nowrap">일반 구독료</span>
-                        <span className="line-through whitespace-nowrap">
-                          월 {sim.phaseA.grossSubscription.toLocaleString('ko-KR')}원
-                        </span>
-                      </div>
-                    ) : (
-                      <div className="flex items-center justify-between gap-1 text-[10.5px] sm:text-[11px] text-muted">
-                        <span className="whitespace-nowrap">{term}개월 무상케어 구독</span>
-                        <span className="whitespace-nowrap">단품 기본</span>
-                      </div>
-                    )}
-
-                    <div className="pt-0.5">
-                      <div className="flex items-center justify-between gap-1">
-                        <span className="text-[11px] sm:text-xs font-extrabold text-accent whitespace-nowrap">
-                          카드실적 없어도
-                        </span>
-                        {sim.totalLifeCareUnits > 0 && (
-                          <span className="text-[10px] sm:text-[11px] font-semibold text-positive whitespace-nowrap">
-                            프리드 {sim.totalLifeCareUnits}구좌
-                          </span>
-                        )}
-                      </div>
-                      <strong className="block text-right text-[17px] sm:text-[21px] font-black text-ink tracking-tight leading-tight whitespace-nowrap mt-0.5">
-                        월 {sim.phaseA.afterLifeCareEffective.toLocaleString('ko-KR')}원
+                  {/* Base Subscription Fee Open + Discounted Effective Price Locked for Value Exchange */}
+                  <div className="mt-auto pt-2.5 border-t border-rule space-y-2 tabular-nums">
+                    <div className="flex items-baseline justify-between gap-1">
+                      <span className="text-[10.5px] sm:text-xs font-bold text-ink-2 whitespace-nowrap">
+                        {term}개월 기본 구독료
+                      </span>
+                      <strong className="text-[15px] sm:text-[18px] font-black text-ink tracking-tight whitespace-nowrap">
+                        월 {sim.phaseA.grossSubscription.toLocaleString('ko-KR')}원
                       </strong>
                     </div>
 
-                    <div className="pt-1.5 border-t border-dashed border-rule flex items-center justify-between gap-1 text-[10.5px] sm:text-[11px] text-muted">
-                      <span className="whitespace-nowrap">
-                        <span className="hidden sm:inline">제휴</span>카드 실적 추가 시
-                      </span>
-                      <span className="font-bold text-ink-2 whitespace-nowrap">
-                        월 {sim.phaseA.effectiveMonthlyPay.toLocaleString('ko-KR')}원
-                      </span>
-                    </div>
+                    <button
+                      type="button"
+                      onClick={() => onConsultProduct(product.id, term)}
+                      className="w-full rounded-lg bg-accent-soft/80 hover:bg-accent-soft border border-accent-rule px-2.5 py-2 text-left transition-colors cursor-pointer space-y-0.5"
+                    >
+                      <div className="flex items-center justify-between gap-1">
+                        <span className="text-[10.5px] sm:text-[11px] font-extrabold text-accent whitespace-nowrap">
+                          지점 특별 지원 · 최대 혜택가
+                        </span>
+                        <span className="text-[10px] font-bold text-accent underline underline-offset-2 whitespace-nowrap">
+                          비교표 공개
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between gap-1">
+                        <span className="text-[10px] sm:text-[11px] text-ink-2 whitespace-nowrap">
+                          결합 · 제휴카드 반영 시
+                        </span>
+                        <strong className="text-xs sm:text-sm font-black tracking-tight text-accent whitespace-nowrap">
+                          월 ●●,●●●원
+                        </strong>
+                      </div>
+                    </button>
                   </div>
 
                   {/* Split Action Row: [담기 / 담김] (stays in place) + [바로 상담] (scrolls to form) */}

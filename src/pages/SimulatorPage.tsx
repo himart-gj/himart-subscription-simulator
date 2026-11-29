@@ -1242,12 +1242,11 @@ export function SimulatorPage({
           <div className="hidden xl:flex fixed bottom-5 left-1/2 -translate-x-1/2 z-30 items-center gap-4 px-5 py-3 rounded-2xl bg-ink text-on-ink border border-rule-strong">
             <div className="text-xs tabular-nums">
               <strong className="font-extrabold">
-                담은 가전 {metaSelectedCart.length}대 · 카드실적 없어도 월{' '}
-                {metaCartSim.phaseA.afterLifeCareEffective.toLocaleString('ko-KR')}원
+                담은 가전 {metaSelectedCart.length}대 · 기본 구독료 월{' '}
+                {metaCartSim.phaseA.grossSubscription.toLocaleString('ko-KR')}원
               </strong>
-              <span className="ml-2 text-[11px] text-on-ink/70">
-                (제휴카드 실적 추가 시 월{' '}
-                {metaCartSim.phaseA.effectiveMonthlyPay.toLocaleString('ko-KR')}원)
+              <span className="ml-2 text-[11px] text-accent-soft">
+                (지점 특별 지원 · 최대 혜택 체감가는 비교표 즉시 발송)
               </span>
             </div>
             <button
@@ -1330,13 +1329,13 @@ export function SimulatorPage({
                 <div className="min-w-0 flex-1">
                   <div className="text-xs font-extrabold text-ink truncate tabular-nums">
                     {metaSelectedCart.length > 0
-                      ? `담은 ${metaSelectedCart.length}대 · 카드실적 없어도 월 ${metaCartSim.phaseA.afterLifeCareEffective.toLocaleString('ko-KR')}원`
+                      ? `담은 ${metaSelectedCart.length}대 · 기본 월 ${metaCartSim.phaseA.grossSubscription.toLocaleString('ko-KR')}원`
                       : '담기로 여러 개 고르거나 바로 신청하세요'}
                   </div>
-                  <div className="text-[10.5px] text-muted font-medium truncate tabular-nums">
+                  <div className="text-[10.5px] text-accent font-bold truncate tabular-nums">
                     {metaSelectedCart.length > 0
-                      ? `제휴카드 실적 추가 시 월 ${metaCartSim.phaseA.effectiveMonthlyPay.toLocaleString('ko-KR')}원`
-                      : '카톡·문자로 무실적 기본가·카드 추가 혜택 비교표 발송'}
+                      ? '지점 특별 지원·최대 혜택가는 비교표 신청 시 공개'
+                      : '카톡·문자로 당월 특별 지원·최대 혜택 비교표 발송'}
                   </div>
                 </div>
                 <button
@@ -1499,6 +1498,7 @@ export function SimulatorPage({
             : '이 가전으로 맞춤 혜택 설계하기'
         }
         isSelected={detailProductInMetaCart}
+        hideDiscountedPrice={adShowroomOpen && screenView === 'home'}
         onToggleCartOnly={
           adShowroomOpen && screenView === 'home'
             ? (productId, term) => {
