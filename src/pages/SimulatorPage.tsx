@@ -1104,7 +1104,7 @@ export function SimulatorPage({
                             : i,
                         )
                       }
-                      return [...rest, { productId, term: toTerm, quantity: target.quantity }]
+                      return [...rest, { productId: pid, term: toTerm, quantity: target.quantity }]
                     })
                   }}
                   onRemoveCartItem={(pid, term) => {
