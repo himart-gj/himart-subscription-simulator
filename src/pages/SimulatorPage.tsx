@@ -710,8 +710,8 @@ export function SimulatorPage({
     <div className="min-h-dvh bg-paper text-ink pb-28 xl:pb-20">
       {/* Top Sticky Header */}
       <header className="sticky top-0 z-30 bg-surface border-b border-rule">
-        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 h-14 sm:h-15 flex items-center justify-between gap-2.5">
-          <div className="flex items-center gap-2.5 min-w-0">
+        <div className="max-w-[1360px] mx-auto px-3 min-[380px]:px-4 sm:px-6 lg:px-8 h-14 sm:h-15 flex items-center justify-between gap-1.5 min-[380px]:gap-2.5">
+          <div className="flex items-center gap-2 min-w-0">
             {screenView === 'customizer' ? (
               <button
                 type="button"
@@ -725,12 +725,12 @@ export function SimulatorPage({
 
             <div className={screenView === 'customizer' ? 'hidden sm:block min-w-0' : 'min-w-0'}>
               {screenView === 'home' && (
-                <span className="brand-wordmark block text-[10px] font-extrabold text-accent leading-none mb-0.5">
+                <span className="brand-wordmark block text-[9.5px] min-[375px]:text-[10px] font-extrabold text-accent leading-none mb-0.5">
                   LOTTE HIMART
                 </span>
               )}
-              <div className="flex items-center gap-2">
-                <h1 className="text-[14px] sm:text-base font-bold text-ink tracking-tight whitespace-nowrap">
+              <div className="flex items-center gap-2 min-w-0">
+                <h1 className="text-[13px] min-[375px]:text-[14px] sm:text-base font-bold text-ink tracking-tight whitespace-nowrap">
                   {screenView === 'home' ? (
                     <>
                       <span>{STORE_INFO.name}</span>
@@ -749,26 +749,29 @@ export function SimulatorPage({
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             {screenView === 'home' ? (
               adShowroomOpen ? (
                 <button
                   type="button"
                   onClick={scrollToQuickForm}
-                  className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-accent hover:bg-accent-hover text-accent-ink text-xs font-bold transition-colors cursor-pointer whitespace-nowrap tabular-nums"
+                  className="inline-flex items-center gap-1 min-[375px]:gap-1.5 h-8.5 min-[375px]:h-9 px-2.5 min-[375px]:px-3.5 rounded-lg bg-accent hover:bg-accent-hover text-accent-ink text-[11px] min-[375px]:text-xs font-bold transition-colors cursor-pointer whitespace-nowrap tabular-nums"
                 >
-                  <MessageSquare size={13} aria-hidden="true" />
-                  <span>
-                    {metaSelectedCart.length > 0
-                      ? `담은 ${metaSelectedCart.length}대 상담 신청`
-                      : '30초 견적 신청'}
-                  </span>
+                  <MessageSquare size={12} aria-hidden="true" className="hidden min-[355px]:inline shrink-0" />
+                  {metaSelectedCart.length > 0 ? (
+                    <span>
+                      담은 {metaSelectedCart.length}대{' '}
+                      <span className="hidden min-[380px]:inline">상담 </span>신청
+                    </span>
+                  ) : (
+                    <span>30초 견적 신청</span>
+                  )}
                 </button>
               ) : (
                 <button
                   type="button"
                   onClick={() => openCustomizerScreen('products')}
-                  className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-ink hover:bg-ink-hover text-on-ink text-xs font-bold transition-colors cursor-pointer whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 h-8.5 min-[375px]:h-9 px-2.5 min-[375px]:px-3.5 rounded-lg bg-ink hover:bg-ink-hover text-on-ink text-[11px] min-[375px]:text-xs font-bold transition-colors cursor-pointer whitespace-nowrap"
                 >
                   <SlidersHorizontal size={13} aria-hidden="true" />
                   <span>가전 골라담기</span>
@@ -779,7 +782,7 @@ export function SimulatorPage({
                 type="button"
                 data-testid="top-view-result-btn"
                 onClick={openCartResultModal}
-                className={`inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg text-xs font-bold transition-colors cursor-pointer tabular-nums whitespace-nowrap ${
+                className={`inline-flex items-center gap-1.5 h-8.5 min-[375px]:h-9 px-2.5 min-[375px]:px-3.5 rounded-lg text-[11px] min-[375px]:text-xs font-bold transition-colors cursor-pointer tabular-nums whitespace-nowrap ${
                   customTotalQty > 0
                     ? 'bg-accent hover:bg-accent-hover text-accent-ink'
                     : 'bg-field hover:bg-field-hover border border-rule-strong text-ink-2'
@@ -793,7 +796,7 @@ export function SimulatorPage({
             <a
               href={STORE_INFO.telHref}
               aria-label={`매장 전화 ${STORE_INFO.phone}`}
-              className="inline-flex items-center justify-center gap-1.5 h-9 w-9 sm:w-auto sm:px-3 rounded-lg bg-surface hover:bg-field border border-rule-strong text-ink text-xs font-semibold transition-colors tabular-nums shrink-0 whitespace-nowrap"
+              className="inline-flex items-center justify-center gap-1.5 h-8.5 w-8.5 min-[375px]:h-9 min-[375px]:w-9 sm:w-auto sm:px-3 rounded-lg bg-surface hover:bg-field border border-rule-strong text-ink text-xs font-semibold transition-colors tabular-nums shrink-0 whitespace-nowrap"
             >
               <PhoneCall size={14} aria-hidden="true" />
               <span className="hidden sm:inline">{STORE_INFO.phone}</span>
@@ -902,7 +905,7 @@ export function SimulatorPage({
       )}
 
       {/* Main Content */}
-      <main className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 pt-5 sm:pt-7">
+      <main className="max-w-[1360px] mx-auto px-3 min-[380px]:px-4 sm:px-6 lg:px-8 pt-4 sm:pt-7">
         {screenView === 'home' ? (
           adShowroomOpen ? (
             <div className="max-w-[1040px] mx-auto">
@@ -1101,7 +1104,7 @@ export function SimulatorPage({
                             : i,
                         )
                       }
-                      return [...rest, { productId: pid, term: toTerm, quantity: target.quantity }]
+                      return [...rest, { productId, term: toTerm, quantity: target.quantity }]
                     })
                   }}
                   onRemoveCartItem={(pid, term) => {
@@ -1240,13 +1243,13 @@ export function SimulatorPage({
         metaSelectedCart.length > 0 &&
         !quickFormVisible && (
           <div className="hidden xl:flex fixed bottom-5 left-1/2 -translate-x-1/2 z-30 items-center gap-4 px-5 py-3 rounded-2xl bg-ink text-on-ink border border-rule-strong">
-            <div className="text-xs tabular-nums">
+            <div className="flex items-center gap-2 text-xs tabular-nums">
               <strong className="font-extrabold">
                 담은 가전 {metaSelectedCart.length}대 · 기본 구독료 월{' '}
                 {metaCartSim.phaseA.grossSubscription.toLocaleString('ko-KR')}원
               </strong>
-              <span className="ml-2 text-[11px] text-accent-soft">
-                (지점 특별 지원 · 최대 혜택 체감가는 비교표 즉시 발송)
+              <span className="text-[11px] text-accent-soft">
+                (특별 최대 혜택가는 비교표 즉시 발송)
               </span>
             </div>
             <button
@@ -1327,23 +1330,36 @@ export function SimulatorPage({
             ) : adShowroomOpen ? (
               <>
                 <div className="min-w-0 flex-1">
-                  <div className="text-xs font-extrabold text-ink truncate tabular-nums">
-                    {metaSelectedCart.length > 0
-                      ? `담은 ${metaSelectedCart.length}대 · 기본 월 ${metaCartSim.phaseA.grossSubscription.toLocaleString('ko-KR')}원`
-                      : '담기로 여러 개 고르거나 바로 신청하세요'}
+                  <div className="text-[11.5px] min-[375px]:text-xs font-extrabold text-ink leading-snug tabular-nums">
+                    {metaSelectedCart.length > 0 ? (
+                      `담은 ${metaSelectedCart.length}대 · 기본 월 ${metaCartSim.phaseA.grossSubscription.toLocaleString('ko-KR')}원`
+                    ) : (
+                      <>
+                        <span className="min-[390px]:hidden">여러 개 담거나 바로 신청하세요</span>
+                        <span className="hidden min-[390px]:inline">담기로 여러 개 고르거나 바로 신청하세요</span>
+                      </>
+                    )}
                   </div>
-                  <div className="text-[10.5px] text-accent font-bold truncate tabular-nums">
-                    {metaSelectedCart.length > 0
-                      ? '지점 특별 지원·최대 혜택가는 비교표 신청 시 공개'
-                      : '카톡·문자로 당월 특별 지원·최대 혜택 비교표 발송'}
+                  <div className="text-[10.5px] text-accent font-bold leading-snug tabular-nums">
+                    {metaSelectedCart.length > 0 ? (
+                      <>
+                        <span className="min-[390px]:hidden">특별 최대 혜택가는 비교표로 공개</span>
+                        <span className="hidden min-[390px]:inline">지점 특별 지원·최대 혜택가는 비교표 신청 시 공개</span>
+                      </>
+                    ) : (
+                      <>
+                        <span className="min-[390px]:hidden">카톡·문자 특별 혜택 비교표 발송</span>
+                        <span className="hidden min-[390px]:inline">카톡·문자로 당월 특별 지원·최대 혜택 비교표 발송</span>
+                      </>
+                    )}
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={scrollToQuickForm}
-                  className="inline-flex items-center gap-1 h-10 px-3.5 rounded-lg bg-accent hover:bg-accent-hover text-accent-ink text-xs font-bold cursor-pointer shrink-0 whitespace-nowrap tabular-nums"
+                  className="inline-flex items-center gap-1 h-10 px-2.5 min-[375px]:px-3.5 rounded-lg bg-accent hover:bg-accent-hover text-accent-ink text-[11.5px] min-[375px]:text-xs font-bold cursor-pointer shrink-0 whitespace-nowrap tabular-nums"
                 >
-                  <MessageSquare size={13} aria-hidden="true" />
+                  <MessageSquare size={12} aria-hidden="true" className="hidden min-[355px]:inline shrink-0" />
                   <span>
                     {metaSelectedCart.length > 0
                       ? `${metaSelectedCart.length}대 상담 신청`

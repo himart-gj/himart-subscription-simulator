@@ -282,22 +282,22 @@ export function ProductDetailModal({
               </div>
 
               {hideDiscountedPrice ? (
-                <div className="rounded-lg bg-field px-4 py-3.5 border border-rule-strong space-y-2.5">
-                  <div className="flex items-baseline justify-between gap-2">
+                <div className="rounded-lg bg-field px-3.5 sm:px-4 py-3.5 border border-rule-strong space-y-2.5">
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
                     <span className="text-xs sm:text-[13px] font-bold text-ink-2">
                       {activeTerm}개월 일반 기본 구독료
                     </span>
-                    <strong className="text-xl sm:text-2xl font-black text-ink tracking-tight whitespace-nowrap">
+                    <strong className="text-lg min-[375px]:text-xl sm:text-2xl font-black text-ink tracking-tight whitespace-nowrap">
                       월 {formatKRW(sim.phaseA.grossSubscription)}
                     </strong>
                   </div>
 
                   <div className="rounded-lg bg-accent-soft/80 border border-accent-rule px-3 py-2.5 space-y-1">
-                    <div className="flex items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
                       <span className="text-xs font-extrabold text-accent">
                         지점 특별 지원 · 최대 혜택 체감가
                       </span>
-                      <strong className="text-base font-black text-accent whitespace-nowrap">
+                      <strong className="text-sm min-[375px]:text-base font-black text-accent whitespace-nowrap">
                         월 ●●,●●●원
                       </strong>
                     </div>
@@ -360,13 +360,13 @@ export function ProductDetailModal({
         </div>
 
         {/* Sticky Action Footer */}
-        <div className="px-4 sm:px-5 pt-3.5 pb-[max(0.875rem,env(safe-area-inset-bottom))] bg-surface border-t border-rule flex items-center justify-between gap-2 shrink-0">
+        <div className="px-3.5 sm:px-5 pt-3.5 pb-[max(0.875rem,env(safe-area-inset-bottom))] bg-surface border-t border-rule flex items-center justify-between gap-1.5 sm:gap-2 shrink-0">
           {onToggleCartOnly ? (
             <button
               type="button"
               disabled={!supports36 && !supports60}
               onClick={() => onToggleCartOnly(product.id, activeTerm)}
-              className={`h-11 px-4 rounded-lg border text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
+              className={`h-11 px-3 min-[375px]:px-4 rounded-lg border text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1 sm:gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
                 isSelected
                   ? 'bg-ink border-ink text-on-ink'
                   : 'bg-field hover:bg-field-hover border-rule-strong text-ink'
@@ -388,7 +388,7 @@ export function ProductDetailModal({
             <button
               type="button"
               onClick={onClose}
-              className="h-11 px-4 rounded-lg bg-surface hover:bg-field border border-rule-strong text-xs sm:text-sm font-bold text-ink-2 cursor-pointer whitespace-nowrap"
+              className="h-11 px-3 min-[375px]:px-4 rounded-lg bg-surface hover:bg-field border border-rule-strong text-xs sm:text-sm font-bold text-ink-2 cursor-pointer whitespace-nowrap"
             >
               목록으로
             </button>
@@ -397,7 +397,7 @@ export function ProductDetailModal({
             type="button"
             disabled={!supports36 && !supports60}
             onClick={() => onChooseProduct(product.id, activeTerm)}
-            className="flex-1 h-11 px-5 rounded-lg bg-accent hover:bg-accent-hover text-accent-ink text-sm font-bold transition-colors cursor-pointer whitespace-nowrap"
+            className="flex-1 h-11 px-3 min-[375px]:px-5 rounded-lg bg-accent hover:bg-accent-hover text-accent-ink text-xs min-[375px]:text-sm font-bold transition-colors cursor-pointer whitespace-nowrap"
           >
             {ctaLabel}
           </button>

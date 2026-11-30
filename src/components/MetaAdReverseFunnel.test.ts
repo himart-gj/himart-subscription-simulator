@@ -51,4 +51,11 @@ describe('Meta Ad Reverse-Funnel UX & Split Multi-Add / Consult Actions', () => 
     const wedding = resolveInitialPreset(presets, 'wedding')
     expect(wedding?.items.length).toBeGreaterThan(0)
   })
+
+  it('stacks base subscription fee and locked benefit rows vertically on narrow mobile (<640px) to prevent Fold/S26 clipping', () => {
+    expect(metaHeroSource).toContain('flex flex-col sm:flex-row sm:items-baseline sm:justify-between')
+    expect(metaHeroSource).not.toContain('지점 특별 지원 · 최대 혜택가\n                        </span>\n                        <span className="text-[10px] font-bold text-accent underline underline-offset-2 whitespace-nowrap">')
+    expect(simulatorSource).toContain('여러 개 담거나 바로 신청하세요')
+    expect(simulatorSource).toContain('담기로 여러 개 고르거나 바로 신청하세요')
+  })
 })

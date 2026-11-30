@@ -385,7 +385,7 @@ export function InlineQuickConsultForm({
               aria-hidden="true"
               className="absolute -left-[9999px] top-auto w-px h-px overflow-hidden opacity-0 pointer-events-none"
             >
-              <label htmlFor="inline-company-website">웹사이트</label>
+              <label htmlFor="inline-company-website" className="sr-only">웹사이트</label>
               <input
                 id="inline-company-website"
                 type="text"
@@ -394,6 +394,7 @@ export function InlineQuickConsultForm({
                 autoComplete="off"
                 value={honeypot}
                 onChange={(e) => setHoneypot(e.target.value)}
+                className="w-px h-px p-0 border-0"
               />
             </div>
 
@@ -422,7 +423,7 @@ export function InlineQuickConsultForm({
                         key={`${line.product.id}-${line.term}`}
                         className="inline-flex items-center gap-1.5 pl-2.5 pr-1.5 py-1 rounded-lg bg-surface border border-rule text-xs font-bold text-ink"
                       >
-                        <span className="truncate max-w-[210px] sm:max-w-[280px]">
+                        <span className="truncate max-w-[175px] min-[375px]:max-w-[210px] sm:max-w-[280px]">
                           {line.product.brand} {line.product.name}
                           {line.quantity > 1 ? ` ×${line.quantity}` : ''}
                         </span>
@@ -632,8 +633,8 @@ export function InlineQuickConsultForm({
                 onClick={() => setShowOptional((v) => !v)}
                 className="w-full px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs font-semibold text-ink-2 hover:text-ink cursor-pointer"
               >
-                <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-                  <Clock size={13} aria-hidden="true" className="text-muted" />
+                <span className="inline-flex items-center gap-1.5 text-left min-w-0 break-keep">
+                  <Clock size={13} aria-hidden="true" className="text-muted shrink-0" />
                   <span>연락 편한 시간대나 요청사항 남기기 (선택)</span>
                 </span>
                 <ChevronDown
@@ -767,7 +768,7 @@ export function InlineQuickConsultForm({
               <button
                 type="submit"
                 aria-busy={submitting}
-                className={`w-full h-13 px-4 rounded-xl text-accent-ink text-[15px] sm:text-base font-extrabold transition-colors cursor-pointer whitespace-nowrap ${
+                className={`w-full min-h-13 px-3 sm:px-4 py-2.5 rounded-xl text-accent-ink text-[13.5px] min-[360px]:text-[15px] sm:text-base font-extrabold leading-snug break-keep transition-colors cursor-pointer ${
                   submitting ? 'bg-accent/70' : 'bg-accent hover:bg-accent-hover'
                 }`}
               >

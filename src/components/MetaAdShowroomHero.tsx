@@ -181,14 +181,14 @@ export function MetaAdShowroomHero({
       {/* SECTION 1: First-Fold Hero (3-Second Message Match + Immediate Value CTA) */}
       <section
         aria-label="롯데하이마트 경기광주점 가전 구독 핵심 혜택"
-        className="rounded-2xl bg-surface border border-rule-strong p-5 sm:p-7 space-y-5"
+        className="rounded-2xl bg-surface border border-rule-strong p-4 min-[380px]:p-5 sm:p-7 space-y-4 sm:space-y-5"
       >
         <div className="space-y-2.5">
           <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-accent-soft border border-accent-rule text-[11px] font-extrabold text-accent">
             <span>롯데하이마트 경기광주점 공식 가전구독</span>
           </div>
 
-          <h2 className="text-[24px] sm:text-[32px] font-extrabold text-ink tracking-[-0.03em] leading-[1.24] break-keep">
+          <h2 className="text-[21px] min-[375px]:text-[24px] sm:text-[32px] font-extrabold text-ink tracking-[-0.03em] leading-[1.26] break-keep">
             초기 목돈 0원으로 새 가전 구독, 내 조건 최저 체감가는 얼마일까요?
           </h2>
 
@@ -241,7 +241,7 @@ export function MetaAdShowroomHero({
           <button
             type="button"
             onClick={onScrollToForm}
-            className="h-12 sm:h-13 px-6 rounded-xl bg-accent hover:bg-accent-hover text-accent-ink text-sm sm:text-[15px] font-extrabold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
+            className="h-12 sm:h-13 px-4 sm:px-6 rounded-xl bg-accent hover:bg-accent-hover text-accent-ink text-[13.5px] min-[375px]:text-sm sm:text-[15px] font-extrabold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
           >
             <span>30초 만에 내 맞춤 견적표 받기</span>
             <ArrowDown size={16} aria-hidden="true" />
@@ -264,13 +264,13 @@ export function MetaAdShowroomHero({
         className="scroll-mt-18 space-y-3.5"
       >
         <div className="flex flex-wrap items-end justify-between gap-2">
-          <div>
-            <span className="text-[11px] font-bold text-accent">
+          <div className="min-w-0">
+            <span className="block text-[11px] font-bold text-accent break-keep">
               담기로 여러 개 골라 한 번에 비교하거나 바로 상담 신청하세요
             </span>
             <h3
               id="meta-best-heading"
-              className="text-lg sm:text-xl font-bold text-ink tracking-tight"
+              className="text-[16.5px] min-[380px]:text-lg sm:text-xl font-bold text-ink tracking-tight break-keep"
             >
               매장 인기 가전 기본 구독료 · 특별 혜택 조회
             </h3>
@@ -287,11 +287,11 @@ export function MetaAdShowroomHero({
           )}
         </div>
 
-        {/* Category Filter Chips */}
+        {/* Category Filter Chips (Peek Affordance + Soft Right Fade on Narrow Mobile) */}
         <div
           role="group"
           aria-label="가전 종류 필터"
-          className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"
+          className="-mx-3 px-3 pr-6 min-[380px]:-mx-4 min-[380px]:px-4 min-[380px]:pr-7 sm:mx-0 sm:px-0 flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 [mask-image:linear-gradient(to_right,black_88%,transparent_100%)] sm:[mask-image:none]"
         >
           {SHOWROOM_FILTERS.map((f) => {
             const active = activeFilter === f.id
@@ -301,7 +301,7 @@ export function MetaAdShowroomHero({
                 type="button"
                 aria-pressed={active}
                 onClick={() => setActiveFilter(f.id)}
-                className={`h-9 px-3.5 rounded-full text-xs font-bold whitespace-nowrap transition-colors cursor-pointer border ${
+                className={`h-8.5 sm:h-9 px-2.5 sm:px-3.5 rounded-full text-[11.5px] sm:text-xs font-bold whitespace-nowrap transition-colors cursor-pointer border ${
                   active
                     ? 'bg-ink border-ink text-on-ink'
                     : 'bg-surface border-rule text-ink-2 hover:border-rule-strong'
@@ -313,8 +313,8 @@ export function MetaAdShowroomHero({
           })}
         </div>
 
-        {/* 2-Column Mobile / 3-Column Desktop Compact Appliance Cards */}
-        <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4">
+        {/* 2-Column Mobile / 3-Column Desktop Compact Appliance Cards (Zero-Clip Down to 320px Fold/S26) */}
+        <div className="grid grid-cols-2 lg:grid-cols-3 gap-2 min-[380px]:gap-2.5 sm:gap-4">
           {displayed.map((product, idx) => {
             const term: SubscriptionTerm =
               product.monthly60 !== null && product.monthly60 > 0 ? 60 : 36
@@ -337,7 +337,7 @@ export function MetaAdShowroomHero({
             return (
               <article
                 key={product.id}
-                className={`flex flex-col rounded-xl bg-surface border transition-colors overflow-hidden ${
+                className={`min-w-0 flex flex-col rounded-xl bg-surface border transition-colors overflow-hidden ${
                   isSelected
                     ? 'border-2 border-ink'
                     : 'border-rule hover:border-rule-strong'
@@ -355,21 +355,21 @@ export function MetaAdShowroomHero({
                     priority={idx < 4}
                     className="aspect-[4/3] w-full border-b border-rule"
                   />
-                  <span className="absolute top-2 left-2 px-2 py-0.5 rounded bg-surface/95 border border-rule text-[10px] sm:text-[11px] font-bold text-ink">
+                  <span className="absolute top-1.5 left-1.5 sm:top-2 sm:left-2 px-1.5 sm:px-2 py-0.5 rounded bg-surface/95 border border-rule text-[10px] sm:text-[11px] font-bold text-ink">
                     {product.brand}
                   </span>
                   {isSelected && (
-                    <span className="absolute top-2 right-2 px-2 py-0.5 rounded bg-ink text-on-ink text-[10px] font-bold">
+                    <span className="absolute top-1.5 right-1.5 sm:top-2 sm:right-2 px-1.5 sm:px-2 py-0.5 rounded bg-ink text-on-ink text-[10px] font-bold">
                       담김
                     </span>
                   )}
                 </div>
 
-                <div className="p-3 sm:p-4 flex flex-col flex-1 gap-2">
-                  <div className="space-y-1">
+                <div className="p-2.5 min-[380px]:p-3 sm:p-4 flex flex-col flex-1 gap-2 min-w-0">
+                  <div className="space-y-1 min-w-0">
                     <h4
                       onClick={() => onOpenProductDetail(product)}
-                      className="text-[13px] sm:text-[15px] font-bold text-ink leading-snug line-clamp-2 break-keep cursor-pointer hover:underline"
+                      className="text-[12.5px] min-[380px]:text-[13.5px] sm:text-[15px] font-bold text-ink leading-[1.34] line-clamp-2 min-h-[2.68em] break-keep cursor-pointer hover:underline"
                     >
                       {product.name}
                     </h4>
@@ -382,13 +382,13 @@ export function MetaAdShowroomHero({
                     </button>
                   </div>
 
-                  {/* Base Subscription Fee Open + Discounted Effective Price Locked for Value Exchange */}
-                  <div className="mt-auto pt-2.5 border-t border-rule space-y-2 tabular-nums">
-                    <div className="flex items-baseline justify-between gap-1">
-                      <span className="text-[10.5px] sm:text-xs font-bold text-ink-2 whitespace-nowrap">
+                  {/* Base Subscription Fee Open + Discounted Effective Price Locked (Vertical Stack on Narrow Mobile, Split Row on sm+) */}
+                  <div className="mt-auto pt-2 border-t border-rule space-y-1.5 sm:space-y-2 tabular-nums min-w-0">
+                    <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-0.5 sm:gap-1 min-w-0">
+                      <span className="text-[10.5px] sm:text-xs font-semibold text-ink-2">
                         {term}개월 기본 구독료
                       </span>
-                      <strong className="text-[15px] sm:text-[18px] font-black text-ink tracking-tight whitespace-nowrap">
+                      <strong className="text-[15px] min-[380px]:text-[16px] sm:text-[18px] font-black text-ink tracking-tight leading-tight">
                         월 {sim.phaseA.grossSubscription.toLocaleString('ko-KR')}원
                       </strong>
                     </div>
@@ -396,29 +396,32 @@ export function MetaAdShowroomHero({
                     <button
                       type="button"
                       onClick={() => onConsultProduct(product.id, term)}
-                      className="w-full rounded-lg bg-accent-soft/80 hover:bg-accent-soft border border-accent-rule px-2.5 py-2 text-left transition-colors cursor-pointer space-y-0.5"
+                      className="w-full rounded-lg bg-accent-soft/85 hover:bg-accent-soft border border-accent-rule px-2 sm:px-2.5 py-2 text-left transition-colors cursor-pointer space-y-0.5 min-w-0"
                     >
-                      <div className="flex items-center justify-between gap-1">
-                        <span className="text-[10.5px] sm:text-[11px] font-extrabold text-accent whitespace-nowrap">
-                          지점 특별 지원 · 최대 혜택가
+                      <div className="flex items-center justify-between gap-1 min-w-0">
+                        <span className="text-[10.5px] sm:text-[11px] font-extrabold text-accent leading-tight">
+                          특별 지원 · 최대 혜택가
                         </span>
-                        <span className="text-[10px] font-bold text-accent underline underline-offset-2 whitespace-nowrap">
+                        <span className="hidden sm:inline text-[10px] font-bold text-accent underline underline-offset-2 shrink-0">
                           비교표 공개
                         </span>
                       </div>
-                      <div className="flex items-center justify-between gap-1">
-                        <span className="text-[10px] sm:text-[11px] text-ink-2 whitespace-nowrap">
-                          결합 · 제휴카드 반영 시
+                      <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-0.5 sm:gap-1 min-w-0">
+                        <span className="hidden sm:inline text-[11px] text-ink-2">
+                          결합·제휴카드 반영 시
                         </span>
-                        <strong className="text-xs sm:text-sm font-black tracking-tight text-accent whitespace-nowrap">
+                        <strong className="text-[13.5px] min-[380px]:text-[14px] sm:text-sm font-black tracking-tight text-accent leading-tight">
                           월 ●●,●●●원
                         </strong>
+                        <span className="sm:hidden text-[10px] font-bold text-ink-2 leading-tight">
+                          결합·카드 <span className="text-accent underline underline-offset-2">비교표 공개</span>
+                        </span>
                       </div>
                     </button>
                   </div>
 
                   {/* Split Action Row: [담기 / 담김] (stays in place) + [바로 상담] (scrolls to form) */}
-                  <div className="mt-1 grid grid-cols-2 gap-1.5">
+                  <div className="mt-0.5 grid grid-cols-[minmax(0,1fr)_minmax(0,1.12fr)] sm:grid-cols-2 gap-1 sm:gap-1.5">
                     <button
                       type="button"
                       aria-pressed={isSelected}
@@ -436,7 +439,7 @@ export function MetaAdShowroomHero({
                         }
                         onToggleSelectProduct(product.id, term)
                       }}
-                      className={`h-9 sm:h-10 px-2 rounded-lg text-xs font-bold inline-flex items-center justify-center gap-1 transition-colors cursor-pointer whitespace-nowrap border ${
+                      className={`h-9 sm:h-10 px-1.5 sm:px-2 rounded-lg text-[11.5px] min-[380px]:text-xs font-bold inline-flex items-center justify-center gap-0.5 sm:gap-1 transition-colors cursor-pointer whitespace-nowrap border ${
                         isSelected
                           ? 'bg-ink border-ink text-on-ink'
                           : 'bg-field hover:bg-field-hover border-rule-strong text-ink'
@@ -444,12 +447,12 @@ export function MetaAdShowroomHero({
                     >
                       {isSelected ? (
                         <>
-                          <Check size={13} strokeWidth={2.6} aria-hidden="true" />
+                          <Check size={12} strokeWidth={2.6} aria-hidden="true" className="shrink-0" />
                           <span>담김</span>
                         </>
                       ) : (
                         <>
-                          <Plus size={13} strokeWidth={2.4} aria-hidden="true" />
+                          <Plus size={12} strokeWidth={2.4} aria-hidden="true" className="shrink-0" />
                           <span>담기</span>
                         </>
                       )}
@@ -469,7 +472,7 @@ export function MetaAdShowroomHero({
                         })
                         onConsultProduct(product.id, term)
                       }}
-                      className="h-9 sm:h-10 px-2 rounded-lg bg-accent hover:bg-accent-hover text-accent-ink text-xs font-bold inline-flex items-center justify-center transition-colors cursor-pointer whitespace-nowrap"
+                      className="h-9 sm:h-10 px-1.5 sm:px-2 rounded-lg bg-accent hover:bg-accent-hover text-accent-ink text-[11.5px] min-[380px]:text-xs font-bold inline-flex items-center justify-center transition-colors cursor-pointer whitespace-nowrap"
                     >
                       <span>바로 상담</span>
                     </button>
@@ -496,11 +499,11 @@ export function MetaAdShowroomHero({
       <div className="space-y-4">
         <div
           aria-label="간편 견적 진행 절차"
-          className="grid grid-cols-3 gap-2 rounded-xl bg-field border border-rule p-3 sm:p-4 text-center"
+          className="grid grid-cols-3 gap-1.5 sm:gap-2 rounded-xl bg-field border border-rule p-2.5 sm:p-4 text-center"
         >
           <div className="space-y-0.5">
-            <span className="block text-[11px] font-bold text-accent">1단계</span>
-            <strong className="block text-xs sm:text-[13px] font-bold text-ink">
+            <span className="block text-[10.5px] sm:text-[11px] font-bold text-accent">1단계</span>
+            <strong className="block text-[11px] min-[375px]:text-xs sm:text-[13px] font-bold text-ink">
               30초 견적 신청
             </strong>
             <span className="hidden sm:block text-[11px] text-muted">
@@ -508,8 +511,8 @@ export function MetaAdShowroomHero({
             </span>
           </div>
           <div className="space-y-0.5 border-x border-rule px-1">
-            <span className="block text-[11px] font-bold text-accent">2단계</span>
-            <strong className="block text-xs sm:text-[13px] font-bold text-ink">
+            <span className="block text-[10.5px] sm:text-[11px] font-bold text-accent">2단계</span>
+            <strong className="block text-[11px] min-[375px]:text-xs sm:text-[13px] font-bold text-ink">
               비교표 발송
             </strong>
             <span className="hidden sm:block text-[11px] text-muted">
@@ -517,8 +520,8 @@ export function MetaAdShowroomHero({
             </span>
           </div>
           <div className="space-y-0.5">
-            <span className="block text-[11px] font-bold text-positive">3단계</span>
-            <strong className="block text-xs sm:text-[13px] font-bold text-ink">
+            <span className="block text-[10.5px] sm:text-[11px] font-bold text-positive">3단계</span>
+            <strong className="block text-[11px] min-[375px]:text-xs sm:text-[13px] font-bold text-ink">
               검토 후 결정
             </strong>
             <span className="hidden sm:block text-[11px] text-muted">
