@@ -181,7 +181,8 @@ describe('Phase 1: Business Math Engine & 18,000원 Card-Headroom Main Price Rul
     expect(sim60.phaseA.monthlySurplusCash).toBe(0)
   })
 
-  it('Small-Fee Floor Protection: never collapses main card-free price to 0원 across all 147 catalog products', () => {
+  it('Small-Fee Floor Protection: never collapses main card-free price to 0원 across all 131 December catalog products', () => {
+    expect(INITIAL_PRODUCTS).toHaveLength(131)
     const recSmall36 = recommendZeroCostLifeCare({
       cart: [{ productId: 'rice-cooker', term: 36, quantity: 1 }],
       products: TEST_PRODUCTS,

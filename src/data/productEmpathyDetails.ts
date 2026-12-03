@@ -8,7 +8,7 @@ export interface ProductEmpathyDetail {
 }
 
 /**
- * Resolves lifestyle empathy details for all 147+ catalog items using their
+ * Resolves lifestyle empathy details for all 131+ December catalog items using their
  * real careTags and category context.
  */
 export function getProductEmpathyDetail(product: ProductItem): ProductEmpathyDetail {
