@@ -360,4 +360,48 @@ describe('GAS API Adapter Schema, CORS & Production Security Hardening', () => {
     expect(getStoredAdminSession()).toBeNull()
     clearAdminSession()
   })
+
+  it('Supersedes stale pre-December GAS catalog rows with December INITIAL_CATALOG_SNAPSHOT while respecting newer post-seed edits', async () => {
+    mockJsonResponse({
+      ok: true,
+      data: {
+        products: [
+          {
+            ...LIVE_GAS_SAMPLE_RESPONSE.data.products[0],
+            updatedAt: '2026-11-23T11:54:16.794Z',
+          },
+        ],
+        sets: LIVE_GAS_SAMPLE_RESPONSE.data.sets,
+        policy: LIVE_GAS_SAMPLE_RESPONSE.data.policy,
+      },
+    })
+
+    const staleRes = await fetchCatalogSnapshot()
+    expect(staleRes.source).toBe('gas')
+    expect(staleRes.snapshot.products).toHaveLength(131)
+    expect(
+      staleRes.snapshot.products.some((p) => p.modelCode === 'HIMPEL_HUGENTE_PALLETE'),
+    ).toBe(true)
+    expect(
+      staleRes.snapshot.products.some((p) => p.modelCode === 'IW4271KRCP'),
+    ).toBe(false)
+
+    mockJsonResponse({
+      ok: true,
+      data: {
+        products: [
+          {
+            ...LIVE_GAS_SAMPLE_RESPONSE.data.products[0],
+            updatedAt: '2026-12-10T00:00:00.000Z',
+          },
+        ],
+        sets: LIVE_GAS_SAMPLE_RESPONSE.data.sets,
+        policy: LIVE_GAS_SAMPLE_RESPONSE.data.policy,
+      },
+    })
+
+    const freshRes = await fetchCatalogSnapshot()
+    expect(freshRes.snapshot.products).toHaveLength(1)
+    expect(freshRes.snapshot.products[0].modelCode).toBe('AU9882WD')
+  })
 })

@@ -17,7 +17,7 @@ import {
   sanitizePhoneNumber,
 } from '../utils/sanitize'
 
-const LOCAL_CATALOG_KEY = 'himart_gj_simulator_catalog_v3'
+const LOCAL_CATALOG_KEY = 'himart_gj_simulator_catalog_v4_2612'
 const ADMIN_TOKEN_SESSION_KEY = 'himart_gj_admin_session_token'
 const ADMIN_SESSION_MODE_KEY = 'himart_gj_admin_session_mode'
 const CLIENT_INSTANCE_ID_KEY = 'himart_gj_client_instance_id'
@@ -613,6 +613,50 @@ function normalizeRemoteBundle(
   }
 }
 
+function extractMaxRemoteTimestampMs(rawResponse: GasApiResponse): number {
+  const container =
+    (rawResponse.snapshot as Record<string, unknown> | undefined) ||
+    (rawResponse.data as Record<string, unknown> | undefined) ||
+    (rawResponse as unknown as Record<string, unknown>)
+
+  if (!container || typeof container !== 'object') return 0
+
+  let maxMs = 0
+  const consider = (val: unknown) => {
+    if (typeof val === 'string' && val.trim()) {
+      const parsed = Date.parse(val.trim())
+      if (Number.isFinite(parsed) && parsed > maxMs) {
+        maxMs = parsed
+      }
+    } else if (typeof val === 'number' && Number.isFinite(val) && val > 946684800000) {
+      if (val > maxMs) {
+        maxMs = val
+      }
+    }
+  }
+
+  consider(container.updatedAt)
+  for (const key of ['products', 'bundles', 'sets', 'heroPresets'] as const) {
+    const arr = container[key]
+    if (Array.isArray(arr)) {
+      for (const item of arr) {
+        if (item && typeof item === 'object') {
+          consider((item as Record<string, unknown>).updatedAt)
+        }
+      }
+    }
+  }
+
+  return maxMs
+}
+
+function isRemoteCatalogOlderThanSeed(rawResponse: GasApiResponse): boolean {
+  const seedMs = Date.parse(INITIAL_CATALOG_SNAPSHOT.updatedAt)
+  if (!Number.isFinite(seedMs) || seedMs <= 0) return false
+  const remoteMaxMs = extractMaxRemoteTimestampMs(rawResponse)
+  return remoteMaxMs > 0 && remoteMaxMs < seedMs
+}
+
 function extractCatalogSnapshot(rawResponse: GasApiResponse): CatalogSnapshot | null {
   const container =
     (rawResponse.snapshot as Record<string, unknown> | undefined) ||
@@ -727,6 +771,15 @@ export async function fetchCatalogSnapshot(): Promise<{
     }
     const data = (await response.json()) as GasApiResponse
     const extracted = extractCatalogSnapshot(data)
+    if (extracted && isRemoteCatalogOlderThanSeed(data)) {
+      return {
+        snapshot: {
+          ...INITIAL_CATALOG_SNAPSHOT,
+          policy: extracted.policy,
+        },
+        source: 'gas',
+      }
+    }
     if (extracted && extracted.products.length > 0) {
       return {
         snapshot: {
@@ -980,6 +1033,15 @@ export async function fetchAdminCatalog(
   const extracted = extractCatalogSnapshot(data)
   if (!extracted) {
     return { snapshot: readLocalCatalog(), remoteEmpty: true }
+  }
+  if (isRemoteCatalogOlderThanSeed(data)) {
+    return {
+      snapshot: {
+        ...INITIAL_CATALOG_SNAPSHOT,
+        policy: extracted.policy,
+      },
+      remoteEmpty: false,
+    }
   }
   return {
     snapshot: extracted,
