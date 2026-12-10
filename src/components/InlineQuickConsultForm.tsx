@@ -3,13 +3,10 @@ import {
   Check,
   CheckCircle2,
   ChevronDown,
-  Clock,
   Lock,
   MessageSquare,
-  Phone,
   Plus,
   ShieldCheck,
-  Store,
   X,
 } from 'lucide-react'
 import { LEGAL_DISCLOSURES } from '../data/legalNotices'
@@ -19,6 +16,7 @@ import type {
   CartItem,
   ConsultChannel,
   ConsultationPayload,
+  LifeCareUnits,
   PolicyConfig,
   ProductItem,
   SubscriptionTerm,
@@ -40,69 +38,41 @@ interface InlineQuickConsultFormProps {
   selectedCart: CartItem[]
   products: ProductItem[]
   policy: PolicyConfig
+  lifeCareOverride?: LifeCareUnits | null
+  cardEnabledOverride?: boolean
   attribution?: MarketingAttribution
   onRemoveSelectedItem: (productId: string, term: SubscriptionTerm) => void
   onClearSelectedItems: () => void
   onScrollToProducts: () => void
 }
 
-type PreferredTimeSlot = '상관없음' | '오전' | '오후' | '저녁'
-
-const TIME_SLOTS: PreferredTimeSlot[] = ['상관없음', '오전', '오후', '저녁']
-
 const QUICK_INTEREST_CHIPS = [
-  '로봇·무선청소기',
+  '초기목돈 0원 대형가전',
+  '무실적 구독료 절감(2편)',
+  '120개월 원금 100% 환급(3편)',
   '냉장·김치냉장고',
   '세탁·건조기',
-  '에어컨·TV',
-  '정수기·주방가전',
+  '로봇·무선청소기',
+  'TV·에어컨',
   '입주·신혼 패키지',
-  '맞춤 추천 희망',
 ] as const
-
-const CHANNELS: Array<{
-  value: ConsultChannel
-  label: string
-  badge?: string
-  ctaLabel: string
-  icon: typeof Store
-}> = [
-  {
-    value: '카톡·문자',
-    label: '카톡·문자',
-    badge: '선호 1위',
-    ctaLabel: '카톡·문자로 내 맞춤 견적표 무료 받기',
-    icon: MessageSquare,
-  },
-  {
-    value: '전화 상담',
-    label: '전화 상담',
-    ctaLabel: '전화로 내 맞춤 혜택 안내 받기',
-    icon: Phone,
-  },
-  {
-    value: '매장 방문',
-    label: '방문 예약',
-    ctaLabel: '경기광주점 방문 상담 예약하기',
-    icon: Store,
-  },
-]
 
 export function InlineQuickConsultForm({
   selectedCart,
   products,
   policy,
+  lifeCareOverride = null,
+  cardEnabledOverride = false,
   attribution,
   onRemoveSelectedItem,
   onClearSelectedItems,
   onScrollToProducts,
 }: InlineQuickConsultFormProps) {
-  const [interestTags, setInterestTags] = useState<string[]>(['맞춤 추천 희망'])
-  const [channel, setChannel] = useState<ConsultChannel>('카톡·문자')
+  const [interestTags, setInterestTags] = useState<string[]>(['120개월 원금 100% 환급(3편)'])
+  const [channel] = useState<ConsultChannel>('카톡·문자')
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
   const [showOptional, setShowOptional] = useState(false)
-  const [preferredTime, setPreferredTime] = useState<PreferredTimeSlot>('상관없음')
   const [memo, setMemo] = useState('')
   const [honeypot, setHoneypot] = useState('')
   const [agreed, setAgreed] = useState(false)
@@ -122,20 +92,22 @@ export function InlineQuickConsultForm({
   const trackedEngageRef = useRef(false)
 
   const simResult = useMemo(() => {
-    const recUnits = recommendZeroCostLifeCare({
-      cart: selectedCart,
-      products,
-      policy,
-    })
+    const recUnits =
+      lifeCareOverride ??
+      recommendZeroCostLifeCare({
+        cart: selectedCart,
+        products,
+        policy,
+      })
     return calculateBenefitSimulation({
       cart: selectedCart,
       products,
       lifeCare: recUnits,
-      cardEnabled: true,
+      cardEnabled: cardEnabledOverride,
       coverShortfallWithLivingSpend: true,
       policy,
     })
-  }, [selectedCart, products, policy])
+  }, [selectedCart, products, policy, lifeCareOverride, cardEnabledOverride])
 
   const hasSelectedModels = simResult.lines.length > 0
 
@@ -143,7 +115,7 @@ export function InlineQuickConsultForm({
     if (trackedEngageRef.current) return
     trackedEngageRef.current = true
     trackInitiateConsult({
-      source: '메타광고 인라인 견적폼',
+      source: '프로필링크 3항목 간편예약폼',
       productIds: simResult.lines.map((l) => l.product.id),
       undecidedModel: !hasSelectedModels,
     })
@@ -152,19 +124,13 @@ export function InlineQuickConsultForm({
   const handleToggleInterest = (tag: string) => {
     fireInitiateOnce()
     setInterestTags((prev) => {
-      if (tag === '맞춤 추천 희망') {
-        return ['맞춤 추천 희망']
+      if (prev.includes(tag)) {
+        const next = prev.filter((t) => t !== tag)
+        return next.length > 0 ? next : [tag]
       }
-      const withoutDefault = prev.filter((t) => t !== '맞춤 추천 희망')
-      if (withoutDefault.includes(tag)) {
-        const next = withoutDefault.filter((t) => t !== tag)
-        return next.length > 0 ? next : ['맞춤 추천 희망']
-      }
-      return [...withoutDefault, tag]
+      return [...prev, tag]
     })
   }
-
-  const activeChannelObj = CHANNELS.find((c) => c.value === channel) ?? CHANNELS[0]
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -186,7 +152,7 @@ export function InlineQuickConsultForm({
       nextErrors.phone = '휴대폰 번호 10~11자리를 정확히 입력해 주세요.'
     }
     if (!agreed) {
-      nextErrors.agree = '필수 안내 확인 및 개인정보 수집·이용에 동의해 주세요.'
+      nextErrors.agree = '필수 개인정보 수집 및 약관 확인에 동의해 주세요.'
     }
 
     if (nextErrors.name || nextErrors.phone || nextErrors.agree) {
@@ -196,44 +162,45 @@ export function InlineQuickConsultForm({
 
     setFieldErrors({})
 
-    const itemsText = hasSelectedModels
+    const selectedModelText = hasSelectedModels
       ? simResult.lines
           .map((l) => `${l.product.brand} ${l.product.name} (${l.term}개월 × ${l.quantity})`)
           .join(', ')
-      : `관심 품목: ${interestTags.join(', ')} (전담 매니저 맞춤 모델 추천 희망)`
+      : ''
+
+    const itemsText = [
+      selectedModelText,
+      interestTags.length > 0 ? `관심 태그: ${interestTags.join(', ')}` : '',
+    ]
+      .filter(Boolean)
+      .join(' / ')
 
     const lifeCareParts = simResult.lifeCarePerTier
       .filter((t) => t.quantity > 0)
       .map((t) => `${t.label} ${t.quantity}구좌`)
 
-    const lifeCareText = hasSelectedModels
-      ? lifeCareParts.length > 0
-        ? `${lifeCareParts.join(' + ')} (총 ${simResult.totalLifeCareUnits}구좌 / 카드납부 월 ${formatKRW(simResult.lifeCareMonthlyDues)} / 매월 현금지원 ${formatKRW(simResult.lifeCareMonthlyCashback)})`
+    const lifeCareText =
+      lifeCareParts.length > 0
+        ? `${lifeCareParts.join(' + ')} (총 ${simResult.totalLifeCareUnits}구좌 / 매월 현금지원 ${formatKRW(simResult.lifeCareMonthlyCashback)} / 120개월 만기환급 ${formatKRW(simResult.lifeCareMaturityRefundTotal)})`
         : '단품 기본 구독 (0구좌)'
-      : '상담 후 고객 조건별 최적 혜택 비교 안내 희망'
 
-    const cardStatusText = hasSelectedModels
-      ? simResult.cardAutoMetByLifeCare
-        ? `제휴카드 실적 30만원 자동 충족 (월 -${formatKRW(simResult.cardMonthlyCashback)} / ${simResult.cardDurationMonths}개월)`
-        : `제휴카드 실적 추가 시 월 -${formatKRW(simResult.cardMonthlyCashback)} (${simResult.cardDurationMonths}개월)`
-      : '제휴카드 유무별 비교 견적 요청'
+    const cardStatusText = cardEnabledOverride
+      ? `제휴카드 캐시백(전월 실적 조건 충족 시) 월 -${formatKRW(simResult.cardMonthlyCashback)} 반영`
+      : '카드 실적 조건 없는 순수 결합 기준 조회'
 
     const phaseASummary = hasSelectedModels
-      ? simResult.phaseA.monthlySurplusCash > 0
-        ? `${simResult.phaseA.label}: 카드실적없어도 월 ${formatKRW(simResult.phaseA.afterLifeCareEffective)} / 카드실적추가시 월 0원 + 매월 ${simResult.phaseA.monthlySurplusCash.toLocaleString('ko-KR')}원 캐시백`
-        : `${simResult.phaseA.label}: 카드실적없어도 월 ${formatKRW(simResult.phaseA.afterLifeCareEffective)} / 카드실적추가시 월 ${formatKRW(simResult.phaseA.effectiveMonthlyPay)}`
-      : '상담 후 맞춤 산출 희망'
+      ? `${simResult.phaseA.label}: 기본 월 ${formatKRW(simResult.phaseA.grossSubscription)} / 무실적 결합 체감 월 ${formatKRW(simResult.phaseA.afterLifeCareEffective)}`
+      : '상담 시 고객 맞춤 체감가·만기환급 비교표 발송 희망'
 
     const phaseBSummary =
       hasSelectedModels && simResult.phaseB
-        ? `${simResult.phaseB.label}: 카드실적없어도 월 ${formatKRW(simResult.phaseB.afterLifeCareEffective)} / 카드실적추가시 월 ${formatKRW(simResult.phaseB.effectiveMonthlyPay)}`
+        ? `${simResult.phaseB.label}: 무실적 결합 체감 월 ${formatKRW(simResult.phaseB.afterLifeCareEffective)}`
         : null
 
     const attrTag = attribution ? formatAttributionTag(attribution) : ''
     const metaTags = [
-      '[화면: 메타광고 빠른견적폼]',
-      `[편한시간: ${preferredTime}]`,
-      !hasSelectedModels ? `[관심분류: ${interestTags.join(', ')}]` : '',
+      '[화면: 인스타프로필 3부작 간편예약]',
+      `[관심선택: ${interestTags.join(', ')}]`,
       attrTag ? `[유입: ${attrTag}]` : '',
     ]
       .filter(Boolean)
@@ -255,7 +222,7 @@ export function InlineQuickConsultForm({
         cardStatusText,
         phaseASummary,
         phaseBSummary,
-        maturityRefundTotal: hasSelectedModels ? simResult.lifeCareMaturityRefundTotal : 0,
+        maturityRefundTotal: simResult.lifeCareMaturityRefundTotal,
         submittedAt: new Date().toISOString(),
       },
     }
@@ -308,22 +275,19 @@ export function InlineQuickConsultForm({
       onFocusCapture={fireInitiateOnce}
       className="scroll-mt-18 rounded-2xl bg-surface border-2 border-ink overflow-hidden"
     >
-      {/* Top Value & Reassurance Header */}
       <div className="px-4 sm:px-6 py-4 bg-ink text-on-ink flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <span className="text-[11px] font-bold text-accent-soft">
-            30초 무료 견적 예약
-          </span>
+        <div className="flex items-center gap-2.5">
+          <MessageSquare size={18} aria-hidden="true" className="text-accent-soft shrink-0" />
           <h3
             id="quick-reserve-heading"
             className="text-base sm:text-lg font-bold tracking-tight text-on-ink"
           >
-            내 조건 맞춤 혜택 비교표 무료로 받아보기
+            15초 간편 상담 예약 (매장 전담 매니저 직결)
           </h3>
         </div>
         <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-on-ink/12 text-[11px] font-semibold text-on-ink whitespace-nowrap">
           <ShieldCheck size={13} aria-hidden="true" />
-          <span>가입 강요 없음</span>
+          <span>가입 강요 전화 없음</span>
         </span>
       </div>
 
@@ -336,12 +300,12 @@ export function InlineQuickConsultForm({
             <div className="space-y-1">
               <h4 className="text-lg font-bold text-ink">
                 {completed.isDuplicateNotice
-                  ? '이미 맞춤 견적 신청이 접수되어 있습니다'
-                  : '맞춤 혜택 견적 신청이 완료되었습니다'}
+                  ? '이미 상담 예약이 안전하게 접수되어 있습니다'
+                  : '맞춤 구독 · 만기환급 상담 예약이 접수되었습니다'}
               </h4>
               <p className="text-sm text-ink-2">
                 {completed.isDuplicateNotice ? (
-                  '전담 매니저가 선택하신 방법으로 곧 안내해 드릴게요.'
+                  '롯데하이마트 경기광주점 전담 매니저가 확인 후 문자·카톡으로 먼저 안내해 드립니다.'
                 ) : (
                   <>
                     접수번호{' '}
@@ -355,15 +319,13 @@ export function InlineQuickConsultForm({
 
             <div className="max-w-md mx-auto rounded-xl bg-field border border-rule p-4 text-left text-xs text-ink-2 space-y-1.5">
               <div className="flex items-center justify-between gap-2">
-                <strong className="font-bold text-ink">
-                  {STORE_INFO.name} ({channel})
-                </strong>
+                <strong className="font-bold text-ink">{STORE_INFO.name}</strong>
                 <span className="text-[11px] font-semibold text-positive whitespace-nowrap">
-                  희망 시간: {preferredTime}
+                  구독 상담 DB 실시간 연동 완료
                 </span>
               </div>
               <p className="leading-relaxed">
-                선택하신 {channel} 방법으로 당월 지점 특별가와 제휴카드 유무별 월 부담금 비교표를 정리해 보내드립니다.
+                선택하신 품목과 구좌 기준 월 체감 부담금, 120개월 만기 원금 환급 비교표를 문자·카톡으로 깔끔하게 정리해 보내드립니다.
               </p>
               <p className="pt-1.5 border-t border-rule text-[11px] text-muted tabular-nums">
                 {STORE_INFO.address} ({STORE_INFO.phone})
@@ -375,7 +337,7 @@ export function InlineQuickConsultForm({
               onClick={handleResetAfterComplete}
               className="inline-flex items-center justify-center h-11 px-5 rounded-lg bg-field hover:bg-field-hover border border-rule-strong text-xs font-bold text-ink cursor-pointer whitespace-nowrap"
             >
-              다른 품목 추가 문의하기
+              다른 품목 추가 예약하기
             </button>
           </div>
         ) : (
@@ -398,11 +360,11 @@ export function InlineQuickConsultForm({
               />
             </div>
 
-            {/* STEP 1: Selected Appliance Summary OR 1-Tap Category Chips */}
+            {/* ITEM 1 of 3: One-Tap Interest & Calculator Selection */}
             <div className="space-y-2.5">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs sm:text-[13px] font-bold text-ink">
-                  1. 어떤 가전 견적이 궁금하신가요?
+                  1. 관심 품목 · 혜택 터치 선택 (복수 선택 가능)
                 </span>
                 {hasSelectedModels && (
                   <button
@@ -410,22 +372,21 @@ export function InlineQuickConsultForm({
                     onClick={onClearSelectedItems}
                     className="text-[11px] font-semibold text-muted hover:text-ink underline underline-offset-2 cursor-pointer whitespace-nowrap"
                   >
-                    선택 비우기
+                    담은 모델 초기화
                   </button>
                 )}
               </div>
 
-              {hasSelectedModels ? (
-                <div className="rounded-xl bg-field border border-rule-strong p-3.5 space-y-3 tabular-nums">
-                  <div className="flex flex-wrap gap-1.5">
+              {hasSelectedModels && (
+                <div className="rounded-xl bg-field border border-rule-strong p-3 space-y-2.5 tabular-nums">
+                  <div className="flex flex-wrap items-center gap-1.5">
                     {simResult.lines.map((line) => (
                       <span
                         key={`${line.product.id}-${line.term}`}
                         className="inline-flex items-center gap-1.5 pl-2.5 pr-1.5 py-1 rounded-lg bg-surface border border-rule text-xs font-bold text-ink"
                       >
-                        <span className="truncate max-w-[175px] min-[375px]:max-w-[210px] sm:max-w-[280px]">
+                        <span className="truncate max-w-[190px] sm:max-w-[280px]">
                           {line.product.brand} {line.product.name}
-                          {line.quantity > 1 ? ` ×${line.quantity}` : ''}
                         </span>
                         <button
                           type="button"
@@ -443,126 +404,72 @@ export function InlineQuickConsultForm({
                       className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-surface hover:bg-field-hover border border-dashed border-rule-strong text-xs font-semibold text-ink-2 cursor-pointer whitespace-nowrap"
                     >
                       <Plus size={12} aria-hidden="true" />
-                      <span>가전 더 담기</span>
+                      <span>위 계산기에서 모델 변경</span>
                     </button>
                   </div>
 
-                  <div className="rounded-xl bg-surface border border-ink px-3.5 py-3 space-y-2">
-                    <div className="flex items-baseline justify-between gap-2">
-                      <span className="text-xs sm:text-[13px] font-bold text-ink-2">
-                        일반 기본 구독료 합계
-                      </span>
-                      <strong className="text-base sm:text-lg font-black text-ink tracking-tight whitespace-nowrap">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 rounded-lg bg-surface border border-rule px-3 py-2.5 text-xs">
+                    <div>
+                      <span className="block text-[10.5px] text-muted">기본 구독료</span>
+                      <strong className="font-bold text-ink">
                         월 {simResult.phaseA.grossSubscription.toLocaleString('ko-KR')}원
                       </strong>
                     </div>
-
-                    <div className="rounded-lg bg-accent-soft/75 border border-accent-rule px-3 py-2.5 space-y-1.5">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="text-xs font-extrabold text-accent">
-                          무실적 결합 · 당월 지점 특별 지원 체감가
-                        </span>
-                        <strong className="ml-auto text-sm sm:text-base font-black text-accent whitespace-nowrap">
-                          월 ●●,●●●원
-                        </strong>
-                      </div>
-                      <div className="pt-1.5 border-t border-dashed border-accent-rule/70 flex flex-wrap items-center justify-between gap-2 text-[11px] text-ink-2">
-                        <span>제휴카드 캐시백(전월 실적 조건 충족 시) 추가 반영가</span>
-                        <strong className="font-bold text-ink whitespace-nowrap">
-                          연락처 입력 시 비교표 즉시 발송
-                        </strong>
-                      </div>
+                    <div>
+                      <span className="block text-[10.5px] text-accent font-semibold">
+                        무실적 결합 체감가
+                      </span>
+                      <strong className="font-extrabold text-accent">
+                        월 {simResult.phaseA.afterLifeCareEffective.toLocaleString('ko-KR')}원
+                      </strong>
+                    </div>
+                    <div className="col-span-2 sm:col-span-1 pt-1.5 sm:pt-0 border-t sm:border-t-0 border-rule">
+                      <span className="block text-[10.5px] text-positive font-semibold">
+                        120개월 만기 원금환급
+                      </span>
+                      <strong className="font-extrabold text-positive">
+                        {simResult.lifeCareMaturityRefundTotal.toLocaleString('ko-KR')}원
+                      </strong>
                     </div>
                   </div>
-                  <p className="text-[11px] text-ink-2 leading-snug break-keep">
-                    성함과 연락처만 남기시면 무실적 결합 체감가와 제휴카드 추가 혜택가, 당월 지점 특별 지원금을 한눈에 비교할 수 있는 표를 카톡·문자로 바로 보내드립니다.
-                  </p>
-                </div>
-              ) : (
-                <div className="space-y-2">
-                  <div
-                    role="group"
-                    aria-label="관심 가전 종류 선택"
-                    className="flex flex-wrap gap-1.5"
-                  >
-                    {QUICK_INTEREST_CHIPS.map((tag) => {
-                      const selected = interestTags.includes(tag)
-                      return (
-                        <button
-                          key={tag}
-                          type="button"
-                          aria-pressed={selected}
-                          onClick={() => handleToggleInterest(tag)}
-                          className={`h-9 px-3 rounded-lg border text-xs font-bold inline-flex items-center gap-1 transition-colors cursor-pointer whitespace-nowrap ${
-                            selected
-                              ? 'bg-ink border-ink text-on-ink'
-                              : 'bg-field hover:bg-field-hover border-rule text-ink-2'
-                          }`}
-                        >
-                          {selected && <Check size={12} strokeWidth={2.6} aria-hidden="true" />}
-                          <span>{tag}</span>
-                        </button>
-                      )
-                    })}
-                  </div>
-                  <p className="text-[11px] text-muted break-keep">
-                    정확한 모델명을 모르셔도 괜찮습니다. 예산과 설치 공간에 맞는 인기 모델을 추려 보내드립니다.
-                  </p>
                 </div>
               )}
-            </div>
 
-            {/* STEP 2: 1-Tap Preferred Channel */}
-            <div className="space-y-2">
-              <span className="block text-xs sm:text-[13px] font-bold text-ink">
-                2. 견적표를 어떤 방법으로 받아보실까요?
-              </span>
-              <div className="grid grid-cols-3 gap-2">
-                {CHANNELS.map((ch) => {
-                  const Icon = ch.icon
-                  const active = channel === ch.value
+              <div
+                role="group"
+                aria-label="관심 품목 및 혜택 선택"
+                className="flex flex-wrap gap-1.5"
+              >
+                {QUICK_INTEREST_CHIPS.map((tag) => {
+                  const selected = interestTags.includes(tag)
                   return (
                     <button
-                      key={ch.value}
+                      key={tag}
                       type="button"
-                      aria-pressed={active}
-                      onClick={() => {
-                        fireInitiateOnce()
-                        setChannel(ch.value)
-                      }}
-                      className={`relative h-12 rounded-xl border text-xs font-bold flex flex-col items-center justify-center gap-0.5 transition-colors cursor-pointer whitespace-nowrap ${
-                        active
+                      aria-pressed={selected}
+                      onClick={() => handleToggleInterest(tag)}
+                      className={`h-9 px-3 rounded-lg border text-xs font-bold inline-flex items-center gap-1 transition-colors cursor-pointer whitespace-nowrap ${
+                        selected
                           ? 'bg-ink border-ink text-on-ink'
-                          : 'bg-surface hover:bg-field border-rule-strong text-ink-2'
+                          : 'bg-field hover:bg-field-hover border-rule text-ink-2'
                       }`}
                     >
-                      <span className="inline-flex items-center gap-1">
-                        <Icon size={13} aria-hidden="true" />
-                        <span>{ch.label}</span>
-                      </span>
-                      {ch.badge && (
-                        <span
-                          className={`text-[10px] font-semibold leading-none ${
-                            active ? 'text-accent-soft' : 'text-accent'
-                          }`}
-                        >
-                          {ch.badge}
-                        </span>
-                      )}
+                      {selected && <Check size={12} strokeWidth={2.6} aria-hidden="true" />}
+                      <span>{tag}</span>
                     </button>
                   )
                 })}
               </div>
             </div>
 
-            {/* STEP 3: Minimal 2-Input Contact Row */}
+            {/* ITEMS 2 & 3 of 3: Minimal Name + Phone Row */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label
                   htmlFor="inline-consult-name"
-                  className="block text-xs font-bold text-ink mb-1.5"
+                  className="block text-xs sm:text-[13px] font-bold text-ink mb-1.5"
                 >
-                  성함 <span className="text-accent">*</span>
+                  2. 성함 <span className="text-accent">*</span>
                 </label>
                 <input
                   id="inline-consult-name"
@@ -593,9 +500,9 @@ export function InlineQuickConsultForm({
               <div>
                 <label
                   htmlFor="inline-consult-phone"
-                  className="block text-xs font-bold text-ink mb-1.5"
+                  className="block text-xs sm:text-[13px] font-bold text-ink mb-1.5"
                 >
-                  휴대폰 번호 <span className="text-accent">*</span>
+                  3. 휴대폰 번호 <span className="text-accent">*</span>
                 </label>
                 <input
                   id="inline-consult-phone"
@@ -625,18 +532,15 @@ export function InlineQuickConsultForm({
               </div>
             </div>
 
-            {/* Optional Collapsed Time / Memo Section */}
+            {/* Optional Collapsed Single Memo Drawer (keeps form ultra-clean 3 fields while preserving memo field) */}
             <div className="rounded-xl bg-field/70 border border-rule">
               <button
                 type="button"
                 aria-expanded={showOptional}
                 onClick={() => setShowOptional((v) => !v)}
-                className="w-full px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs font-semibold text-ink-2 hover:text-ink cursor-pointer"
+                className="w-full px-3.5 py-2 flex items-center justify-between gap-2 text-xs font-semibold text-muted hover:text-ink cursor-pointer"
               >
-                <span className="inline-flex items-center gap-1.5 text-left min-w-0 break-keep">
-                  <Clock size={13} aria-hidden="true" className="text-muted shrink-0" />
-                  <span>연락 편한 시간대나 요청사항 남기기 (선택)</span>
-                </span>
+                <span>요청사항이나 희망 방문일이 있다면 남겨주세요 (선택)</span>
                 <ChevronDown
                   size={15}
                   aria-hidden="true"
@@ -645,56 +549,25 @@ export function InlineQuickConsultForm({
               </button>
 
               {showOptional && (
-                <div className="px-3.5 pb-3.5 pt-1 space-y-3 border-t border-rule">
-                  <div>
-                    <span className="block text-[11px] font-bold text-ink-2 mb-1.5">
-                      연락 편한 시간대
-                    </span>
-                    <div className="grid grid-cols-4 gap-1.5">
-                      {TIME_SLOTS.map((slot) => {
-                        const isSel = preferredTime === slot
-                        return (
-                          <button
-                            key={slot}
-                            type="button"
-                            aria-pressed={isSel}
-                            onClick={() => setPreferredTime(slot)}
-                            className={`h-10 rounded-lg border text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
-                              isSel
-                                ? 'bg-ink border-ink text-on-ink'
-                                : 'bg-surface border-rule text-ink-2'
-                            }`}
-                          >
-                            {slot}
-                          </button>
-                        )
-                      })}
-                    </div>
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="inline-consult-memo"
-                      className="block text-[11px] font-bold text-ink-2 mb-1.5"
-                    >
-                      추가 요청사항
-                    </label>
-                    <textarea
-                      id="inline-consult-memo"
-                      name="memo"
-                      rows={2}
-                      maxLength={320}
-                      value={memo}
-                      onChange={(e) => setMemo(e.target.value)}
-                      placeholder="이사 예정일이나 비교 중인 모델명이 있다면 편하게 남겨주세요"
-                      className="w-full px-3.5 py-2.5 rounded-lg bg-surface border border-rule-strong text-base text-ink resize-none"
-                    />
-                  </div>
+                <div className="px-3.5 pb-3 pt-1 border-t border-rule">
+                  <label htmlFor="inline-consult-memo" className="sr-only">
+                    추가 요청사항
+                  </label>
+                  <textarea
+                    id="inline-consult-memo"
+                    name="memo"
+                    rows={2}
+                    maxLength={320}
+                    value={memo}
+                    onChange={(e) => setMemo(e.target.value)}
+                    placeholder="예: 주말 오후 방문 희망, 신혼 가전 3종 비교 희망"
+                    className="w-full mt-1.5 px-3.5 py-2.5 rounded-lg bg-surface border border-rule-strong text-base text-ink resize-none"
+                  />
                 </div>
               )}
             </div>
 
-            {/* Compact 2-Line Consent with Expandable Full Disclosure */}
+            {/* Compact Mandatory Consent */}
             <div
               className={`rounded-xl border p-3.5 space-y-2 transition-colors ${
                 agreed
@@ -719,7 +592,7 @@ export function InlineQuickConsultForm({
                   className="mt-0.5 h-4.5 w-4.5 rounded border-rule-strong accent-ink shrink-0 cursor-pointer"
                 />
                 <span className="text-xs text-ink-2 leading-relaxed">
-                  <strong className="font-bold text-ink">[필수]</strong> 맞춤 견적 발송을 위한 개인정보 수집과 결합 혜택·제휴카드 실적 조건 안내 확인에 동의합니다.
+                  <strong className="font-bold text-ink">[필수]</strong> 상담 예약을 위한 개인정보 수집 및 가전구독·선불식 할부거래 결합 약관 안내 확인에 동의합니다.
                 </span>
               </label>
 
@@ -729,7 +602,7 @@ export function InlineQuickConsultForm({
                   onClick={() => setShowLegalDetail((v) => !v)}
                   className="text-[11px] font-semibold text-muted hover:text-ink underline underline-offset-2 cursor-pointer whitespace-nowrap"
                 >
-                  {showLegalDetail ? '고지사항 접기' : '필수 고지사항 전문 보기'}
+                  {showLegalDetail ? '약관 요약 접기' : '공정위 필수 고지 전문 보기'}
                 </button>
               </div>
 
@@ -763,21 +636,22 @@ export function InlineQuickConsultForm({
               </div>
             )}
 
-            {/* Primary Conversion Submit Button */}
             <div className="space-y-2">
               <button
                 type="submit"
                 aria-busy={submitting}
-                className={`w-full min-h-13 px-3 sm:px-4 py-2.5 rounded-xl text-accent-ink text-[13.5px] min-[360px]:text-[15px] sm:text-base font-extrabold leading-snug break-keep transition-colors cursor-pointer ${
+                className={`w-full min-h-13 px-4 py-3 rounded-xl text-accent-ink text-[14px] sm:text-base font-extrabold leading-snug break-keep transition-colors cursor-pointer ${
                   submitting ? 'bg-accent/70' : 'bg-accent hover:bg-accent-hover'
                 }`}
               >
-                {submitting ? '안전하게 접수 중입니다' : activeChannelObj.ctaLabel}
+                {submitting
+                  ? '매장 상담 시스템으로 안전하게 접수 중입니다'
+                  : '내 맞춤 체감가 · 만기환급 비교표 간편 예약하기'}
               </button>
 
               <p className="text-[11px] text-muted flex items-center justify-center gap-1 text-center break-keep">
                 <Lock size={12} aria-hidden="true" className="shrink-0" />
-                <span>제3자 제공 없이 롯데하이마트 경기광주점 전담 상담용으로만 사용됩니다.</span>
+                <span>입력 정보는 제3자 제공 없이 롯데하이마트 경기광주점 전담 상담용으로만 보호됩니다.</span>
               </p>
             </div>
           </form>
