@@ -764,7 +764,7 @@ export function SimulatorPage({
                       <span className="hidden min-[380px]:inline">상담 </span>신청
                     </span>
                   ) : (
-                    <span>30초 견적 신청</span>
+                    <span>15초 간편 예약</span>
                   )}
                 </button>
               ) : (
@@ -916,6 +916,7 @@ export function SimulatorPage({
                 attribution={attribution}
                 onToggleSelectProduct={handleToggleMetaProduct}
                 onConsultProduct={handleConsultMetaProduct}
+                onSelectPresetCart={setMetaSelectedCart}
                 onRemoveSelectedItem={handleRemoveMetaItem}
                 onClearSelectedItems={handleClearMetaItems}
                 onOpenProductDetail={(p) => setDetailModalProduct(p)}
@@ -1332,7 +1333,7 @@ export function SimulatorPage({
                 <div className="min-w-0 flex-1">
                   <div className="text-[11.5px] min-[375px]:text-xs font-extrabold text-ink leading-snug tabular-nums">
                     {metaSelectedCart.length > 0 ? (
-                      `담은 ${metaSelectedCart.length}대 · 기본 월 ${metaCartSim.phaseA.grossSubscription.toLocaleString('ko-KR')}원`
+                      `담은 ${metaSelectedCart.length}대 · 무실적 체감 월 ${metaCartSim.phaseA.afterLifeCareEffective.toLocaleString('ko-KR')}원`
                     ) : (
                       <>
                         <span className="min-[390px]:hidden">여러 개 담거나 바로 신청하세요</span>
@@ -1343,13 +1344,13 @@ export function SimulatorPage({
                   <div className="text-[10.5px] text-accent font-bold leading-snug tabular-nums">
                     {metaSelectedCart.length > 0 ? (
                       <>
-                        <span className="min-[390px]:hidden">특별 최대 혜택가는 비교표로 공개</span>
-                        <span className="hidden min-[390px]:inline">지점 특별 지원·최대 혜택가는 비교표 신청 시 공개</span>
+                        <span className="min-[390px]:hidden">만기 시 납입원금 100% 전액 환급</span>
+                        <span className="hidden min-[390px]:inline">120개월 만기 해약 시 납입원금 100% 전액 환급</span>
                       </>
                     ) : (
                       <>
-                        <span className="min-[390px]:hidden">카톡·문자 특별 혜택 비교표 발송</span>
-                        <span className="hidden min-[390px]:inline">카톡·문자로 당월 특별 지원·최대 혜택 비교표 발송</span>
+                        <span className="min-[390px]:hidden">무실적 체감가·만기환급 비교표 발송</span>
+                        <span className="hidden min-[390px]:inline">무실적 월 체감가·120개월 원금 100% 환급 비교표 발송</span>
                       </>
                     )}
                   </div>
@@ -1363,7 +1364,7 @@ export function SimulatorPage({
                   <span>
                     {metaSelectedCart.length > 0
                       ? `${metaSelectedCart.length}대 상담 신청`
-                      : '30초 견적 신청'}
+                      : '15초 간편 예약'}
                   </span>
                 </button>
               </>
@@ -1514,7 +1515,7 @@ export function SimulatorPage({
             : '이 가전으로 맞춤 혜택 설계하기'
         }
         isSelected={detailProductInMetaCart}
-        hideDiscountedPrice={adShowroomOpen && screenView === 'home'}
+        hideDiscountedPrice={false}
         onToggleCartOnly={
           adShowroomOpen && screenView === 'home'
             ? (productId, term) => {
