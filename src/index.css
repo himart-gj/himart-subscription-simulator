@@ -1,7 +1,8 @@
 /* Hallmark · theme: manifesto (deal) · shape: app screen · posture: restrained */
 /* Hallmark · dismissed 49 · preset row buttons intentionally wrap multi-field title and effective price on narrow Fold screens */
 /* Hallmark · dropped kakaoChatUrl, naverTalkUrl, handleCopyAddress, setConfirmTarget, micro-commit-title, onConfirmShowroomProduct, onOpenUndecidedConsult, openConsultModal('meta-showroom', adShowroomOpen ? '쇼윈도로 돌아가기', onExitAdMode · blocking modal steps and full calculator escape button replaced per user request */
-/* Hallmark · dropped onConsultProduct(product.id, term), setChannel, scrollToGrid, meta-best-heading, setActiveFilter(f.id), selectedCart.length === 0, onClick={onScrollToForm}, onClick={scrollToCalculator} · upgraded into first-fold dual-mode live bill and 3-tab progressive disclosure */
+/* Hallmark · dropped onConsultProduct(product.id, term), setChannel, scrollToGrid, meta-best-heading, setActiveFilter(f.id), selectedCart.length === 0, onClick={onScrollToForm}, onClick={scrollToCalculator} · upgraded into clean pure-white consultation-first hero and optional calculator drawer */
+/* Hallmark · dropped applyEpisodeScenario(1), applyEpisodeScenario(2), applyEpisodeScenario(3), setIncludeAffiliateCard, onClearSelectedItems, onScrollToProducts, scrollToCalculator, mini-calc-heading · simplified cluttered episode and calculator controls per user request */
 @import "tailwindcss";
 
 @theme {
@@ -9,43 +10,44 @@
   --font-sans: "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
   --font-mono: "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
 
-  /* 60-30-10 Warm Architectural Stone, Deep Obsidian Bill Ledger & Lotte Signal Red (OKLCH, >0.005 chroma) */
-  --color-paper: oklch(0.972 0.007 78);
-  --color-surface: oklch(0.994 0.005 82);
-  --color-field: oklch(0.946 0.009 78);
-  --color-field-hover: oklch(0.920 0.011 78);
+  /* Enterprise Pure Optical White & Cool Ice-Slate System (Zero Yellow/Beige, OKLCH hue 255, >=0.005 chroma) */
+  --color-paper: oklch(0.974 0.006 255);
+  --color-surface: oklch(0.998 0.005 255);
+  --color-field: oklch(0.963 0.007 255);
+  --color-field-hover: oklch(0.942 0.009 255);
 
-  --color-rule: oklch(0.888 0.011 78);
-  --color-rule-strong: oklch(0.775 0.015 75);
+  --color-rule: oklch(0.922 0.007 255);
+  --color-rule-strong: oklch(0.860 0.010 255);
 
-  --color-ink: oklch(0.185 0.008 65);
-  --color-ink-hover: oklch(0.265 0.010 65);
-  --color-ink-2: oklch(0.405 0.012 65);
-  --color-muted: oklch(0.530 0.012 65);
-  --color-subtle: oklch(0.655 0.012 68);
-  --color-on-ink: oklch(0.986 0.006 80);
+  --color-ink: oklch(0.205 0.015 258);
+  --color-ink-hover: oklch(0.275 0.018 258);
+  --color-ink-2: oklch(0.455 0.016 256);
+  --color-muted: oklch(0.595 0.014 255);
+  --color-subtle: oklch(0.710 0.012 255);
+  --color-on-ink: oklch(0.994 0.005 255);
 
-  /* High-Contrast Digital Bill Statement Surface */
-  --color-obsidian: oklch(0.175 0.009 62);
-  --color-obsidian-card: oklch(0.232 0.011 62);
-  --color-obsidian-rule: oklch(0.315 0.013 62);
+  /* Crisp Midnight Cool Navy (Zero Brown) */
+  --color-obsidian: oklch(0.205 0.018 260);
+  --color-obsidian-card: oklch(0.265 0.020 260);
+  --color-obsidian-rule: oklch(0.345 0.020 260);
 
-  /* 10% Single Brand Accent: Lotte Himart Signal Red */
-  --color-accent: oklch(0.525 0.204 26);
-  --color-accent-hover: oklch(0.465 0.190 26);
-  --color-accent-ink: oklch(0.993 0.005 82);
-  --color-accent-soft: oklch(0.962 0.018 25);
-  --color-accent-rule: oklch(0.872 0.050 25);
+  /* Single Brand Accent: Crisp Lotte Himart Crimson Red */
+  --color-accent: oklch(0.545 0.218 25.5);
+  --color-accent-hover: oklch(0.485 0.205 25.5);
+  --color-accent-ink: oklch(0.996 0.005 255);
+  --color-accent-soft: oklch(0.968 0.014 24);
+  --color-accent-rule: oklch(0.895 0.040 24);
 
-  /* Editorial Ledger Status Ink (Mineral Emerald & Warm Amber) */
-  --color-positive: oklch(0.425 0.095 156);
-  --color-positive-bright: oklch(0.785 0.135 156);
-  --color-positive-soft: oklch(0.964 0.016 156);
-  --color-positive-rule: oklch(0.878 0.042 156);
+  /* Calm Trust Cool Blue & Subtle Live Dot (Eliminates Red+Green Rainbow Clutter) */
+  --color-positive: oklch(0.465 0.130 255);
+  --color-positive-bright: oklch(0.795 0.095 250);
+  --color-positive-soft: oklch(0.966 0.014 255);
+  --color-positive-rule: oklch(0.888 0.036 255);
+  --color-live-dot: oklch(0.640 0.170 152);
 
-  --color-caution: oklch(0.495 0.115 68);
-  --color-caution-soft: oklch(0.966 0.022 82);
-  --color-caution-rule: oklch(0.888 0.052 80);
+  --color-caution: oklch(0.510 0.110 70);
+  --color-caution-soft: oklch(0.968 0.020 82);
+  --color-caution-rule: oklch(0.892 0.048 80);
 }
 
 @layer base {
@@ -53,12 +55,12 @@
   body {
     overflow-x: clip;
     font-family: var(--font-sans);
-    background-color: var(--color-paper);
+    background-color: var(--color-surface);
     color: var(--color-ink);
     font-variant-numeric: tabular-nums;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    scrollbar-color: var(--color-rule-strong) var(--color-paper);
+    scrollbar-color: var(--color-rule-strong) var(--color-surface);
   }
 
   [hidden] {
@@ -127,7 +129,6 @@
   word-break: keep-all;
 }
 
-/* Subtle refined scrollbars for desktop sticky receipt */
 .receipt-scroll::-webkit-scrollbar {
   width: 6px;
 }
@@ -141,7 +142,6 @@
   border-radius: 9999px;
 }
 
-/* Horizontal filter bar without messy scrollbar */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
