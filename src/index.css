@@ -1,7 +1,7 @@
 /* Hallmark · theme: manifesto (deal) · shape: app screen · posture: restrained */
 /* Hallmark · dismissed 49 · preset row buttons intentionally wrap multi-field title and effective price on narrow Fold screens */
 /* Hallmark · dropped kakaoChatUrl, naverTalkUrl, handleCopyAddress, setConfirmTarget, micro-commit-title, onConfirmShowroomProduct, onOpenUndecidedConsult, openConsultModal('meta-showroom', adShowroomOpen ? '쇼윈도로 돌아가기', onExitAdMode · blocking modal steps and full calculator escape button replaced per user request */
-/* Hallmark · dropped onConsultProduct(product.id, term), setChannel, scrollToGrid, meta-best-heading · streamlined into 3-field quick reservation form and live mini calculator per user request */
+/* Hallmark · dropped onConsultProduct(product.id, term), setChannel, scrollToGrid, meta-best-heading, setActiveFilter(f.id), selectedCart.length === 0, onClick={onScrollToForm}, onClick={scrollToCalculator} · upgraded into first-fold dual-mode live bill and 3-tab progressive disclosure */
 @import "tailwindcss";
 
 @theme {
@@ -9,37 +9,43 @@
   --font-sans: "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
   --font-mono: "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
 
-  /* 60-30-10 Warm Architectural Stone & Lotte Signal Red System (OKLCH, >0.005 chroma on neutrals) */
-  --color-paper: oklch(0.973 0.006 80);
-  --color-surface: oklch(0.993 0.005 82);
-  --color-field: oklch(0.948 0.008 78);
-  --color-field-hover: oklch(0.924 0.010 78);
+  /* 60-30-10 Warm Architectural Stone, Deep Obsidian Bill Ledger & Lotte Signal Red (OKLCH, >0.005 chroma) */
+  --color-paper: oklch(0.972 0.007 78);
+  --color-surface: oklch(0.994 0.005 82);
+  --color-field: oklch(0.946 0.009 78);
+  --color-field-hover: oklch(0.920 0.011 78);
 
-  --color-rule: oklch(0.892 0.010 78);
-  --color-rule-strong: oklch(0.785 0.014 75);
+  --color-rule: oklch(0.888 0.011 78);
+  --color-rule-strong: oklch(0.775 0.015 75);
 
-  --color-ink: oklch(0.195 0.008 65);
-  --color-ink-hover: oklch(0.280 0.010 65);
-  --color-ink-2: oklch(0.415 0.012 65);
-  --color-muted: oklch(0.540 0.012 65);
-  --color-subtle: oklch(0.665 0.012 68);
+  --color-ink: oklch(0.185 0.008 65);
+  --color-ink-hover: oklch(0.265 0.010 65);
+  --color-ink-2: oklch(0.405 0.012 65);
+  --color-muted: oklch(0.530 0.012 65);
+  --color-subtle: oklch(0.655 0.012 68);
   --color-on-ink: oklch(0.986 0.006 80);
 
-  /* 10% Single Brand Accent: Lotte Himart Signal Red */
-  --color-accent: oklch(0.525 0.202 26);
-  --color-accent-hover: oklch(0.465 0.188 26);
-  --color-accent-ink: oklch(0.993 0.005 82);
-  --color-accent-soft: oklch(0.964 0.016 25);
-  --color-accent-rule: oklch(0.875 0.048 25);
+  /* High-Contrast Digital Bill Statement Surface */
+  --color-obsidian: oklch(0.175 0.009 62);
+  --color-obsidian-card: oklch(0.232 0.011 62);
+  --color-obsidian-rule: oklch(0.315 0.013 62);
 
-  /* Quiet Editorial Ledger Status Ink (Muted Mineral Forest & Ochre) */
-  --color-positive: oklch(0.420 0.088 156);
-  --color-positive-soft: oklch(0.965 0.014 156);
-  --color-positive-rule: oklch(0.882 0.038 156);
+  /* 10% Single Brand Accent: Lotte Himart Signal Red */
+  --color-accent: oklch(0.525 0.204 26);
+  --color-accent-hover: oklch(0.465 0.190 26);
+  --color-accent-ink: oklch(0.993 0.005 82);
+  --color-accent-soft: oklch(0.962 0.018 25);
+  --color-accent-rule: oklch(0.872 0.050 25);
+
+  /* Editorial Ledger Status Ink (Mineral Emerald & Warm Amber) */
+  --color-positive: oklch(0.425 0.095 156);
+  --color-positive-bright: oklch(0.785 0.135 156);
+  --color-positive-soft: oklch(0.964 0.016 156);
+  --color-positive-rule: oklch(0.878 0.042 156);
 
   --color-caution: oklch(0.495 0.115 68);
-  --color-caution-soft: oklch(0.968 0.020 82);
-  --color-caution-rule: oklch(0.892 0.050 80);
+  --color-caution-soft: oklch(0.966 0.022 82);
+  --color-caution-rule: oklch(0.888 0.052 80);
 }
 
 @layer base {
@@ -53,6 +59,10 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     scrollbar-color: var(--color-rule-strong) var(--color-paper);
+  }
+
+  [hidden] {
+    display: none !important;
   }
 
   ::selection {

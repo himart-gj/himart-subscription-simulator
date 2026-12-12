@@ -6,6 +6,7 @@ import {
   BookOpen,
   CheckCircle2,
   ChevronUp,
+  Clock,
   ExternalLink,
   Layers,
   LayoutGrid,
@@ -65,10 +66,45 @@ type BrowseMode = 'products' | 'bundles'
 type ResultTargetMode = 'custom-cart' | 'single-preview'
 type ConsultSource = 'home' | 'custom-result' | 'meta-showroom'
 
+function getKstStorePulse(): { isOpen: boolean; shortLabel: string; detailLabel: string } {
+  try {
+    const parts = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Asia/Seoul',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    }).formatToParts(new Date())
+    const hour = Number(parts.find((p) => p.type === 'hour')?.value ?? '12')
+    const minute = Number(parts.find((p) => p.type === 'minute')?.value ?? '0')
+    const totalMinutes = hour * 60 + minute
+    // Daily 10:00 (600) ~ 20:00 (1200)
+    const isOpen = totalMinutes >= 600 && totalMinutes < 1200
+    if (isOpen) {
+      return {
+        isOpen: true,
+        shortLabel: '지금 영업 중',
+        detailLabel: '지금 영업 중 · 오늘 20:00 마감',
+      }
+    }
+    return {
+      isOpen: false,
+      shortLabel: '비교표 접수중',
+      detailLabel: '비교표 24시간 접수중 · 10:00 오픈',
+    }
+  } catch {
+    return {
+      isOpen: true,
+      shortLabel: '지금 영업 중',
+      detailLabel: '지금 영업 중 · 매일 10:00~20:00',
+    }
+  }
+}
+
 export function SimulatorPage({
   catalog,
   dataSource,
 }: SimulatorPageProps) {
+  const storePulse = useMemo(() => getKstStorePulse(), [])
   const presets = useMemo(() => buildQuickScenarioPresets(catalog), [catalog])
   const [locationKey, setLocationKey] = useState<string>(() =>
     typeof window !== 'undefined' ? `${window.location.search}|${window.location.hash}` : '',
@@ -144,7 +180,7 @@ export function SimulatorPage({
 
   /* ==================== 2. UNIFIED REVERSE-FUNNEL CUSTOMER LANDING STATE ==================== */
   const [screenView, setScreenView] = useState<ScreenView>('home')
-  // Default ALL customer URLs (#/, ?ad=meta, utm_source=...) to the streamlined reverse-funnel landing page unless ?view=classic
+  // Default ALL customer URLs (#/, ?ad=meta, utm_source=...) to the streamlined customer-first showroom unless ?view=classic
   const [adShowroomOpen, setAdShowroomOpen] = useState<boolean>(() =>
     typeof window !== 'undefined'
       ? !isExplicitClassicView(window.location.search, window.location.hash)
@@ -166,7 +202,7 @@ export function SimulatorPage({
     return calculateBenefitSimulation({
       cart: metaSelectedCart,
       products: catalog.products,
-      lifeCare: recUnits,
+      lifeCare: recUnits.q40 + recUnits.q50 + recUnits.q60 > 0 ? recUnits : { q40: 0, q50: 0, q60: 2 },
       cardEnabled: true,
       coverShortfallWithLivingSpend: true,
       policy: catalog.policy,
@@ -378,23 +414,21 @@ export function SimulatorPage({
     }
   }, [])
 
-  // Toggles item in metaSelectedCart IN PLACE without scrolling away so users can add multiple appliances!
   const handleToggleMetaProduct = useCallback(
     (productId: string, term: SubscriptionTerm) => {
       const exists = metaSelectedCart.some((i) => i.productId === productId)
       if (exists) {
         setMetaSelectedCart((prev) => prev.filter((i) => i.productId !== productId))
-        showToast('견적함에서 제외되었습니다')
+        showToast('고지서에서 제외되었습니다')
       } else {
         setMetaSelectedCart((prev) => [...prev, { productId, term, quantity: 1 }])
         const nextCount = metaSelectedCart.length + 1
-        showToast(`${nextCount}개 담김 · 더 담거나 상담 버튼을 눌러주세요`)
+        showToast(`${nextCount}대 고지서 반영 · 더 담거나 비교표를 신청해 보세요`)
       }
     },
     [metaSelectedCart, showToast],
   )
 
-  // Ensures item is in metaSelectedCart and smoothly scrolls straight to the inline reservation form
   const handleConsultMetaProduct = useCallback(
     (productId: string, term: SubscriptionTerm) => {
       setMetaSelectedCart((prev) => {
@@ -708,7 +742,7 @@ export function SimulatorPage({
 
   return (
     <div className="min-h-dvh bg-paper text-ink pb-28 xl:pb-20">
-      {/* Top Sticky Header */}
+      {/* Top Sticky Masthead with Live KST Store Pulse */}
       <header className="sticky top-0 z-30 bg-surface border-b border-rule">
         <div className="max-w-[1360px] mx-auto px-3 min-[380px]:px-4 sm:px-6 lg:px-8 h-14 sm:h-15 flex items-center justify-between gap-1.5 min-[380px]:gap-2.5">
           <div className="flex items-center gap-2 min-w-0">
@@ -719,25 +753,39 @@ export function SimulatorPage({
                 className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg bg-surface hover:bg-field border border-rule-strong text-ink text-xs font-bold transition-colors cursor-pointer shrink-0 whitespace-nowrap"
               >
                 <ArrowLeft size={14} aria-hidden="true" />
-                <span>첫 화면</span>
+                <span>고지서 쇼룸</span>
               </button>
             ) : null}
 
             <div className={screenView === 'customizer' ? 'hidden sm:block min-w-0' : 'min-w-0'}>
               {screenView === 'home' && (
-                <span className="brand-wordmark block text-[9.5px] min-[375px]:text-[10px] font-extrabold text-accent leading-none mb-0.5">
-                  LOTTE HIMART
-                </span>
+                <div className="flex items-center gap-1.5 mb-0.5">
+                  <span className="brand-wordmark text-[9.5px] min-[375px]:text-[10px] font-extrabold text-accent leading-none">
+                    LOTTE HIMART
+                  </span>
+                  <span
+                    role="status"
+                    className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9.5px] font-bold leading-none whitespace-nowrap ${
+                      storePulse.isOpen
+                        ? 'bg-positive-soft text-positive'
+                        : 'bg-field text-ink-2'
+                    }`}
+                  >
+                    <Clock size={9} aria-hidden="true" />
+                    <span className="sm:hidden">{storePulse.shortLabel}</span>
+                    <span className="hidden sm:inline">{storePulse.detailLabel}</span>
+                  </span>
+                </div>
               )}
               <div className="flex items-center gap-2 min-w-0">
-                <h1 className="text-[13px] min-[375px]:text-[14px] sm:text-base font-bold text-ink tracking-tight whitespace-nowrap">
+                <h1 className="text-[13px] min-[375px]:text-[14px] sm:text-base font-extrabold text-ink tracking-tight whitespace-nowrap">
                   {screenView === 'home' ? (
                     <>
                       <span>{STORE_INFO.name}</span>
-                      <span className="hidden md:inline"> 가전구독</span>
+                      <span className="hidden md:inline"> 가전구독 공식 설계관</span>
                     </>
                   ) : (
-                    '원하는 가전 직접 골라 담기'
+                    '전체 가전 직접 골라 담기'
                   )}
                 </h1>
                 {dataSource === 'local-preview' && import.meta.env.DEV && (
@@ -755,16 +803,13 @@ export function SimulatorPage({
                 <button
                   type="button"
                   onClick={scrollToQuickForm}
-                  className="inline-flex items-center gap-1 min-[375px]:gap-1.5 h-8.5 min-[375px]:h-9 px-2.5 min-[375px]:px-3.5 rounded-lg bg-accent hover:bg-accent-hover text-accent-ink text-[11px] min-[375px]:text-xs font-bold transition-colors cursor-pointer whitespace-nowrap tabular-nums"
+                  className="inline-flex items-center gap-1 min-[375px]:gap-1.5 h-8.5 min-[375px]:h-9 px-2.5 min-[375px]:px-3.5 rounded-lg bg-accent hover:bg-accent-hover text-accent-ink text-[11px] min-[375px]:text-xs font-extrabold transition-colors cursor-pointer whitespace-nowrap tabular-nums"
                 >
                   <MessageSquare size={12} aria-hidden="true" className="hidden min-[355px]:inline shrink-0" />
                   {metaSelectedCart.length > 0 ? (
-                    <span>
-                      담은 {metaSelectedCart.length}대{' '}
-                      <span className="hidden min-[380px]:inline">상담 </span>신청
-                    </span>
+                    <span>담은 {metaSelectedCart.length}대 비교표</span>
                   ) : (
-                    <span>15초 간편 예약</span>
+                    <span>카톡 비교표 받기</span>
                   )}
                 </button>
               ) : (
@@ -807,7 +852,7 @@ export function SimulatorPage({
 
       {/* Sticky Sub-Bar When Scrolling Inside Customizer */}
       {screenView === 'customizer' && (
-        <div className="sticky top-14 sm:top-15 z-20 bg-paper/95 backdrop-blur-sm border-b border-rule">
+        <div className="sticky top-14 sm:top-15 z-20 bg-paper/95 border-b border-rule">
           <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-2.5 space-y-2">
             <div className="flex items-center justify-between gap-2">
               <div
@@ -905,7 +950,7 @@ export function SimulatorPage({
       )}
 
       {/* Main Content */}
-      <main className="max-w-[1360px] mx-auto px-3 min-[380px]:px-4 sm:px-6 lg:px-8 pt-4 sm:pt-7">
+      <main className="max-w-[1360px] mx-auto px-3 min-[380px]:px-4 sm:px-6 lg:px-8 pt-3.5 sm:pt-6">
         {screenView === 'home' ? (
           adShowroomOpen ? (
             <div className="max-w-[1040px] mx-auto">
@@ -921,6 +966,7 @@ export function SimulatorPage({
                 onClearSelectedItems={handleClearMetaItems}
                 onOpenProductDetail={(p) => setDetailModalProduct(p)}
                 onScrollToForm={scrollToQuickForm}
+                onOpenFullCustomizer={() => openCustomizerScreen('bundles')}
               />
               <LegalDisclosureSection />
             </div>
@@ -1238,19 +1284,19 @@ export function SimulatorPage({
         </div>
       )}
 
-      {/* DESKTOP FLOATING MULTI-CART DOCK (xl+) — Shows when 1+ items added via 담기 and form not yet visible */}
+      {/* DESKTOP FLOATING MULTI-CART DOCK (xl+) */}
       {screenView === 'home' &&
         adShowroomOpen &&
         metaSelectedCart.length > 0 &&
         !quickFormVisible && (
-          <div className="hidden xl:flex fixed bottom-5 left-1/2 -translate-x-1/2 z-30 items-center gap-4 px-5 py-3 rounded-2xl bg-ink text-on-ink border border-rule-strong">
+          <div className="hidden xl:flex fixed bottom-5 left-1/2 -translate-x-1/2 z-30 items-center gap-4 px-5 py-3 rounded-2xl bg-obsidian text-on-ink border border-obsidian-rule">
             <div className="flex items-center gap-2 text-xs tabular-nums">
               <strong className="font-extrabold">
-                담은 가전 {metaSelectedCart.length}대 · 기본 구독료 월{' '}
-                {metaCartSim.phaseA.grossSubscription.toLocaleString('ko-KR')}원
+                담은 가전 {metaSelectedCart.length}대 · 무실적 체감 월{' '}
+                {metaCartSim.phaseA.afterLifeCareEffective.toLocaleString('ko-KR')}원
               </strong>
-              <span className="text-[11px] text-accent-soft">
-                (특별 최대 혜택가는 비교표 즉시 발송)
+              <span className="text-[11px] text-positive-bright">
+                (만기 {metaCartSim.lifeCareMaturityRefundTotal.toLocaleString('ko-KR')}원 100% 환급)
               </span>
             </div>
             <button
@@ -1265,7 +1311,7 @@ export function SimulatorPage({
               onClick={scrollToQuickForm}
               className="h-9 px-4 rounded-lg bg-accent hover:bg-accent-hover text-accent-ink text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap tabular-nums"
             >
-              <span>담은 {metaSelectedCart.length}대 상담 신청하기</span>
+              <span>담은 {metaSelectedCart.length}대 카톡 비교표 받기</span>
               <ArrowDown size={13} aria-hidden="true" />
             </button>
           </div>
@@ -1331,40 +1377,27 @@ export function SimulatorPage({
             ) : adShowroomOpen ? (
               <>
                 <div className="min-w-0 flex-1">
-                  <div className="text-[11.5px] min-[375px]:text-xs font-extrabold text-ink leading-snug tabular-nums">
-                    {metaSelectedCart.length > 0 ? (
-                      `담은 ${metaSelectedCart.length}대 · 무실적 체감 월 ${metaCartSim.phaseA.afterLifeCareEffective.toLocaleString('ko-KR')}원`
-                    ) : (
-                      <>
-                        <span className="min-[390px]:hidden">여러 개 담거나 바로 신청하세요</span>
-                        <span className="hidden min-[390px]:inline">담기로 여러 개 고르거나 바로 신청하세요</span>
-                      </>
-                    )}
+                  <div className="text-[11.5px] min-[375px]:text-xs font-extrabold text-ink leading-snug tabular-nums truncate">
+                    {metaSelectedCart.length > 0
+                      ? `담은 ${metaSelectedCart.length}대 · 무실적 체감 월 ${metaCartSim.phaseA.afterLifeCareEffective.toLocaleString('ko-KR')}원`
+                      : '통화 부담 없이 카톡으로 내 비교표 먼저 받기'}
                   </div>
-                  <div className="text-[10.5px] text-accent font-bold leading-snug tabular-nums">
-                    {metaSelectedCart.length > 0 ? (
-                      <>
-                        <span className="min-[390px]:hidden">만기 시 납입원금 100% 전액 환급</span>
-                        <span className="hidden min-[390px]:inline">120개월 만기 해약 시 납입원금 100% 전액 환급</span>
-                      </>
-                    ) : (
-                      <>
-                        <span className="min-[390px]:hidden">무실적 체감가·만기환급 비교표 발송</span>
-                        <span className="hidden min-[390px]:inline">무실적 월 체감가·120개월 원금 100% 환급 비교표 발송</span>
-                      </>
-                    )}
+                  <div className="text-[10.5px] text-positive font-bold leading-snug tabular-nums truncate">
+                    {metaSelectedCart.length > 0
+                      ? `120개월 만기 원금 ${metaCartSim.lifeCareMaturityRefundTotal.toLocaleString('ko-KR')}원 100% 환급`
+                      : '초기 목돈 0원 · 사전예약 방문 시 전용 혜택'}
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={scrollToQuickForm}
-                  className="inline-flex items-center gap-1 h-10 px-2.5 min-[375px]:px-3.5 rounded-lg bg-accent hover:bg-accent-hover text-accent-ink text-[11.5px] min-[375px]:text-xs font-bold cursor-pointer shrink-0 whitespace-nowrap tabular-nums"
+                  className="inline-flex items-center gap-1 h-10 px-3 min-[375px]:px-3.5 rounded-lg bg-accent hover:bg-accent-hover text-accent-ink text-[11.5px] min-[375px]:text-xs font-extrabold cursor-pointer shrink-0 whitespace-nowrap tabular-nums"
                 >
                   <MessageSquare size={12} aria-hidden="true" className="hidden min-[355px]:inline shrink-0" />
                   <span>
                     {metaSelectedCart.length > 0
-                      ? `${metaSelectedCart.length}대 상담 신청`
-                      : '15초 간편 예약'}
+                      ? `${metaSelectedCart.length}대 비교표 받기`
+                      : '카톡 비교표 받기'}
                   </span>
                 </button>
               </>
@@ -1511,7 +1544,7 @@ export function SimulatorPage({
         policy={catalog.policy}
         ctaLabel={
           adShowroomOpen && screenView === 'home'
-            ? '담고 바로 상담 신청'
+            ? '고지서에 담고 비교표 받기'
             : '이 가전으로 맞춤 혜택 설계하기'
         }
         isSelected={detailProductInMetaCart}
