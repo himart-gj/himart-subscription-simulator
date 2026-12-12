@@ -1349,7 +1349,7 @@ export function SimulatorPage({
                   <div className="text-xs font-extrabold text-ink tabular-nums truncate">
                     {metaSelectedCart.length > 0
                       ? `선택 ${metaSelectedCart.length}대 · 체감 월 ${metaCartSim.phaseA.afterLifeCareEffective.toLocaleString('ko-KR')}원`
-                      : '초기 비용 0원 · 맞춤 구독 견적'}
+                      : '초기 비용 0원 · 최대 지원금 38만 원'}
                   </div>
                   <div className="text-[11px] text-muted truncate">
                     카톡·문자 비교표 선발송 가능

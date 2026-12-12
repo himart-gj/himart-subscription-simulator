@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from 'react'
 import {
   Check,
   CheckCircle2,
+  Sparkles,
   X,
 } from 'lucide-react'
 import { LEGAL_DISCLOSURES } from '../data/legalNotices'
@@ -202,7 +203,7 @@ export function InlineQuickConsultForm({
         ? `구독플러스 108 ${customBillOverride.unitsCount}구좌 역산 (매월 현금지원 ${formatKRW(customBillOverride.monthlySupport)} / 120개월 만기환급 ${formatKRW(customBillOverride.maturityRefund)})`
         : lifeCareParts.length > 0
           ? `${lifeCareParts.join(' + ')} (총 ${simResult.totalLifeCareUnits}구좌 / 매월 현금지원 ${formatKRW(simResult.lifeCareMonthlyCashback)} / 120개월 만기환급 ${formatKRW(simResult.lifeCareMaturityRefundTotal)})`
-          : '맞춤 구독 상담 희망'
+          : '맞춤 구독 상담 희망 (최대 지원금 38만 원 안내)'
 
     const cardStatusText = cardEnabledOverride
       ? `제휴카드 캐시백(전월 실적 조건 충족 시) 월 -${formatKRW(policy.cardMonthlyCashback)} 반영`
@@ -213,7 +214,7 @@ export function InlineQuickConsultForm({
         ? `직접 입력 월 ${formatKRW(customBillOverride.gross)} -> 체감 월 ${formatKRW(customBillOverride.effectiveMonthly)}`
         : hasSelectedModels
           ? `${simResult.phaseA.label}: 기본 월 ${formatKRW(simResult.phaseA.grossSubscription)} / 무실적 결합 체감 월 ${formatKRW(simResult.phaseA.afterLifeCareEffective)}`
-          : '고객 맞춤 구독 견적 안내 희망'
+          : '고객 맞춤 구독 견적 및 최대 38만 원 지원 혜택 안내 희망'
 
     const phaseBSummary =
       !hasCustomBill && hasSelectedModels && simResult.phaseB
@@ -299,7 +300,7 @@ export function InlineQuickConsultForm({
       id="quick-reserve-form"
       aria-labelledby="quick-reserve-heading"
       onFocusCapture={fireInitiateOnce}
-      className="scroll-mt-18 rounded-3xl bg-surface border border-rule p-4.5 sm:p-7"
+      className="scroll-mt-18 rounded-3xl bg-surface text-ink shadow-xl shadow-obsidian/12 p-4.5 sm:p-6"
     >
       {completed ? (
         <div className="py-6 text-center space-y-4">
@@ -337,7 +338,7 @@ export function InlineQuickConsultForm({
               </span>
             </div>
             <p className="leading-relaxed break-keep">
-              선택하신 품목 기준 월 체감 구독료와 사전예약 고객 전용 혜택을 깔끔하게 정리해 안내해 드립니다.
+              선택하신 품목 기준 월 체감 구독료와 최대 38만 원 사전예약 지원 혜택을 깔끔하게 정리해 안내해 드립니다.
             </p>
           </div>
 
@@ -350,17 +351,23 @@ export function InlineQuickConsultForm({
           </button>
         </div>
       ) : (
-        <form onSubmit={handleSubmit} noValidate className="space-y-3.5 sm:space-y-4">
-          {/* Clean Card Heading */}
-          <div className="space-y-0.5">
-            <h3
-              id="quick-reserve-heading"
-              className="text-lg sm:text-[21px] font-extrabold tracking-tight text-ink"
-            >
-              간편 상담 · 견적 예약
-            </h3>
+        <form onSubmit={handleSubmit} noValidate className="space-y-3 sm:space-y-4">
+          {/* Clean Card Heading + High-Hook 38만원 Pre-Reservation Seal */}
+          <div className="space-y-1">
+            <div className="flex items-center justify-between gap-2">
+              <h3
+                id="quick-reserve-heading"
+                className="text-[18px] sm:text-[20px] font-extrabold tracking-tight text-ink"
+              >
+                간편 상담 · 견적 예약
+              </h3>
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-accent-soft text-[11px] font-extrabold text-accent whitespace-nowrap">
+                <Sparkles size={11} aria-hidden="true" />
+                <span>최대 38만 원 혜택</span>
+              </span>
+            </div>
             <p className="text-xs sm:text-[13px] text-ink-2 break-keep">
-              강요 전화 없이 선택하신 방식으로 맞춤 견적을 보내드립니다.
+              강요 전화 없이 선택하신 방식으로 맞춤 견적표를 먼저 보내드립니다.
             </p>
           </div>
 
@@ -502,7 +509,7 @@ export function InlineQuickConsultForm({
             </div>
           </div>
 
-          {/* 3. Side-by-Side 16px Name (5 cols) + Phone (7 cols) Row -> Fits 100% Inside 390x844 First Fold! */}
+          {/* 3. Side-by-Side 16px Name (5 cols) + Phone (7 cols) Row */}
           <div className="grid grid-cols-12 gap-2">
             <div className="col-span-5">
               <label
@@ -526,7 +533,7 @@ export function InlineQuickConsultForm({
                   }
                 }}
                 placeholder="홍길동"
-                className={`w-full h-11.5 sm:h-12 px-3 rounded-xl bg-field focus:bg-surface border text-base text-ink placeholder:text-subtle transition-colors ${
+                className={`w-full h-11 sm:h-11.5 px-3 rounded-xl bg-field focus:bg-surface border text-base text-ink placeholder:text-subtle transition-colors ${
                   fieldErrors.name ? 'border-accent' : 'border-transparent focus:border-ink'
                 }`}
               />
@@ -555,7 +562,7 @@ export function InlineQuickConsultForm({
                   }
                 }}
                 placeholder="010-0000-0000"
-                className={`w-full h-11.5 sm:h-12 px-3 rounded-xl bg-field focus:bg-surface border text-base text-ink placeholder:text-subtle tabular-nums transition-colors ${
+                className={`w-full h-11 sm:h-11.5 px-3 rounded-xl bg-field focus:bg-surface border text-base text-ink placeholder:text-subtle tabular-nums transition-colors ${
                   fieldErrors.phone ? 'border-accent' : 'border-transparent focus:border-ink'
                 }`}
               />
@@ -663,7 +670,7 @@ export function InlineQuickConsultForm({
             <button
               type="submit"
               aria-busy={submitting}
-              className={`w-full h-12.5 sm:h-13 px-4 rounded-2xl text-accent-ink text-[15px] sm:text-base font-extrabold transition-colors cursor-pointer whitespace-nowrap ${
+              className={`w-full h-12 sm:h-13 px-4 rounded-2xl text-accent-ink text-[15px] sm:text-base font-extrabold transition-colors cursor-pointer whitespace-nowrap ${
                 submitting ? 'bg-accent/70' : 'bg-accent hover:bg-accent-hover'
               }`}
             >
@@ -673,11 +680,11 @@ export function InlineQuickConsultForm({
                   ? '카톡·문자로 맞춤 견적 받기'
                   : consultMethod === '전화 상담'
                     ? '빠른 전화 상담 신청하기'
-                    : '사전예약 혜택 받고 방문 예약하기'}
+                    : '최대 38만 원 혜택 방문 예약하기'}
             </button>
 
             <p className="text-[11px] text-muted text-center break-keep">
-              온라인 사전예약 후 매장 방문 시 전용 추가 혜택을 드립니다.
+              온라인 사전예약 시 최대 38만 원 지원금 및 방문 전용 혜택을 챙겨 드립니다.
             </p>
           </div>
         </form>

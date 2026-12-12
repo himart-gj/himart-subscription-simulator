@@ -5,8 +5,10 @@ import {
   ChevronDown,
   Search,
   SlidersHorizontal,
+  Sparkles,
   X,
 } from 'lucide-react'
+import { HERO_STAGE_DATA_URI } from '../assets/heroStageArt'
 import type {
   CartItem,
   LifeCareUnits,
@@ -72,12 +74,18 @@ const CURATED_REPRESENTATIVE_IDS = [
   'prod-cvc-dffem2530nw', // 무선청소기 (체감 월 0원)
 ] as const
 
+const HERO_PILL_NAMES: Record<string, string> = {
+  'prod-crp-lhtr1020fgw': '쿠쿠 10인용 IH 밥솥',
+  'prod-off-s10maxvultra-wh': '로보락 S10 로봇청소기',
+  'prod-rm70f63r2xj': '삼성 비스포크 4도어',
+}
+
 const QUICK_FAQS = [
   {
     id: 'faq-call',
     question: '견적 신청을 남기면 가입을 강요하는 전화가 오나요?',
     answer:
-      '전혀 아닙니다. 카톡·문자 견적을 선택하시면 통화 부담 없이 고객님께 맞는 월 체감가 비교표를 먼저 보내드리며, 천천히 보신 뒤 궁금하실 때만 편하게 문의하시면 됩니다.',
+      '전혀 아닙니다. 카톡·문자 견적을 선택하시면 통화 부담 없이 고객님께 맞는 월 체감가 비교표와 최대 38만 원 지원금 적용 조건을 먼저 보내드리며, 천천히 보신 뒤 궁금하실 때만 편하게 문의하시면 됩니다.',
   },
   {
     id: 'faq-refund',
@@ -111,7 +119,7 @@ export function MetaAdShowroomHero({
   onScrollToForm,
   onOpenFullCustomizer,
 }: MetaAdShowroomHeroProps) {
-  const [whyTab, setWhyTab] = useState<WhyStoryTab>('care')
+  const [whyTab, setWhyTab] = useState<WhyStoryTab>('cash')
   const [calcOpen, setCalcOpen] = useState<boolean>(false)
   const [billMode, setBillMode] = useState<BillInputMode>('appliances')
   const [customMonthlyBill, setCustomMonthlyBill] = useState<number>(60000)
@@ -149,7 +157,7 @@ export function MetaAdShowroomHero({
     return picked
   }, [eligibleProducts])
 
-  const desktopPreviewItems = useMemo(() => curatedTopSix.slice(0, 3), [curatedTopSix])
+  const heroZeroFeeHighlights = useMemo(() => curatedTopSix.slice(0, 3), [curatedTopSix])
 
   const effectiveCalculatorCart: CartItem[] = useMemo(() => {
     if (selectedCart.length > 0) return selectedCart
@@ -169,7 +177,7 @@ export function MetaAdShowroomHero({
         4,
         Math.max(1, Math.ceil(Math.max(10000, customMonthlyBill) / policy.lifeCareCashback36.u60)),
       )
-      return { q40: 0, q50: 0, q60: 2 * 0 + targetUnits }
+      return { q40: 0, q50: 0, q60: targetUnits }
     }
     const rec = recommendZeroCostLifeCare({
       cart: effectiveCalculatorCart,
@@ -284,127 +292,119 @@ export function MetaAdShowroomHero({
 
   return (
     <div>
-      {/* SECTION 1 (PURE WHITE HERO + INSTANT CLEAN RESERVATION): Zero outer box, 1-second clarity */}
-      <section className="bg-surface pt-3.5 pb-8 sm:py-12">
-        <div className="max-w-[1120px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-7 lg:gap-12 items-start">
-            {/* Left Editorial Value Pitch */}
-            <div className="lg:col-span-6 space-y-3.5 sm:space-y-5 lg:pt-2">
-              <div className="space-y-2.5">
-                <p className="text-xs sm:text-[13px] font-extrabold text-accent tracking-tight">
-                  롯데하이마트 경기광주점 · 공식 가전구독
-                </p>
-                <h2 className="text-[28px] min-[375px]:text-[31px] sm:text-[40px] lg:text-[44px] font-black text-ink tracking-[-0.035em] leading-[1.18] break-keep">
+      {/* SECTION 1: SINGLE-DOM ARCHITECTURAL APPLIANCE KEY-ART HERO + FLOATING WHITE RESERVATION CARD */}
+      <section className="relative bg-paper pb-6 sm:pb-10 lg:pb-0">
+        {/* Dark Titanium Studio Backdrop: Top 336px on Mobile (overlapped by white form), Full Height on Desktop */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[332px] sm:h-[372px] lg:inset-0 lg:h-auto overflow-hidden bg-obsidian"
+        >
+          <div className="absolute inset-0 lg:right-[36%]">
+            <img
+              src={HERO_STAGE_DATA_URI}
+              alt=""
+              className="h-full w-full object-cover object-[80%_center] sm:object-[75%_center] lg:object-right opacity-85 lg:opacity-95"
+            />
+            <div className="absolute inset-0 bg-gradient-to-r from-obsidian via-obsidian/75 to-obsidian/20 lg:via-obsidian/55 lg:to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-obsidian via-transparent to-obsidian/35" />
+          </div>
+        </div>
+
+        <div className="relative z-10 max-w-[1140px] mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-9 lg:py-14">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 lg:gap-8 items-center">
+            {/* Left Hero Title + High-Hook 38만원 Benefit Stage */}
+            <div className="lg:col-span-7 space-y-3.5 sm:space-y-5 text-on-ink">
+              <div className="space-y-2">
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-obsidian-card/90 border border-obsidian-rule text-[11.5px] sm:text-xs font-extrabold text-on-ink">
+                  <span className="w-1.5 h-1.5 rounded-full bg-accent" aria-hidden="true" />
+                  <span>사전예약 특별 혜택 · 최대 지원금 38만 원</span>
+                </div>
+
+                <h2 className="text-[26px] min-[375px]:text-[29px] sm:text-[40px] lg:text-[44px] font-black text-on-ink tracking-[-0.035em] leading-[1.18] break-keep">
                   새 가전 초기 비용 0원,
                   <br />
                   매달 구독료도 월 0원까지
                 </h2>
-                <p className="text-sm sm:text-base text-ink-2 leading-relaxed break-keep">
-                  목돈 부담 없이 최대 5년 무상 A/S·정기 케어를 받고, 매월 현금 지원으로 구독료 부담을 확 낮춰 드립니다.
+
+                <p className="text-[13px] sm:text-[15.5px] text-on-ink/80 leading-relaxed max-w-lg break-keep">
+                  목돈 부담 없이 최대 5년 무상 A/S·케어를 받고, 최대 38만 원 지원 혜택으로 월 부담을 확 낮춰 드립니다.
                 </p>
               </div>
 
-              {/* 3-Point Ultra-Clean Key Figures (Single soft slate strip, zero nested borders) */}
-              <div className="rounded-2xl bg-paper px-4 py-3.5 sm:px-5 sm:py-4 grid grid-cols-3 divide-x divide-rule tabular-nums">
+              {/* 3 High-Contrast Glass/Slate Benefit Tiles */}
+              <div className="max-w-lg rounded-2xl bg-obsidian-card/85 backdrop-blur-md border border-obsidian-rule px-3.5 py-2.5 sm:px-5 sm:py-4 grid grid-cols-3 divide-x divide-obsidian-rule tabular-nums">
                 <div className="pr-2">
-                  <span className="block text-[11px] sm:text-xs font-medium text-muted">
+                  <span className="block text-[10.5px] sm:text-xs font-medium text-on-ink/70">
                     초기 구매 목돈
                   </span>
-                  <strong className="mt-0.5 block text-lg sm:text-2xl font-black text-ink">
+                  <strong className="mt-0.5 block text-[17px] sm:text-2xl font-black text-on-ink">
                     0원
                   </strong>
                 </div>
                 <div className="px-3">
-                  <span className="block text-[11px] sm:text-xs font-medium text-muted">
+                  <span className="block text-[10.5px] sm:text-xs font-medium text-on-ink/70">
                     무상 A/S·케어
                   </span>
-                  <strong className="mt-0.5 block text-lg sm:text-2xl font-black text-ink">
+                  <strong className="mt-0.5 block text-[17px] sm:text-2xl font-black text-on-ink">
                     최대 5년
                   </strong>
                 </div>
                 <div className="pl-3">
-                  <span className="block text-[11px] sm:text-xs font-medium text-muted">
-                    월 구독 지원금
+                  <span className="block text-[10.5px] sm:text-xs font-bold text-accent-rule">
+                    최대 지원금
                   </span>
-                  <strong className="mt-0.5 block text-lg sm:text-2xl font-black text-accent">
-                    최대 6만 원
+                  <strong className="mt-0.5 block text-[17px] sm:text-2xl font-black text-on-ink">
+                    38만 원
                   </strong>
                 </div>
               </div>
 
-              {/* Desktop-only Clean Representative Price Preview (Keeps Mobile 100% Simple!) */}
-              <div className="hidden lg:block space-y-2.5 pt-1">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-bold text-ink-2">대표 인기 모델 체감 구독료 예시</span>
-                  <button
-                    type="button"
-                    onClick={scrollToProducts}
-                    className="font-semibold text-muted hover:text-ink underline underline-offset-2 cursor-pointer"
-                  >
-                    전체 모델 보기
-                  </button>
-                </div>
-
-                <div className="divide-y divide-rule rounded-2xl border border-rule bg-surface overflow-hidden">
-                  {desktopPreviewItems.map((prod) => {
-                    const term: SubscriptionTerm =
-                      prod.monthly60 !== null && prod.monthly60 > 0 ? 60 : 36
-                    const previewUnits: LifeCareUnits =
-                      (term === 60 ? (prod.monthly60 ?? 0) : (prod.monthly36 ?? 0)) <= 30000
-                        ? { q40: 0, q50: 0, q60: 1 }
-                        : { q40: 0, q50: 0, q60: 2 }
-                    const sim = calculateBenefitSimulation({
-                      cart: [{ productId: prod.id, term, quantity: 1 }],
-                      products: [prod],
-                      lifeCare: previewUnits,
-                      cardEnabled: false,
-                      coverShortfallWithLivingSpend: false,
-                      policy,
-                    })
-                    const active = selectedCart.some((c) => c.productId === prod.id)
-                    return (
-                      <button
-                        key={prod.id}
-                        type="button"
-                        onClick={() => onToggleSelectProduct(prod.id, term)}
-                        className="w-full px-4 py-3 flex items-center justify-between gap-3 text-left hover:bg-paper transition-colors cursor-pointer tabular-nums"
-                      >
-                        <div className="flex items-center gap-3 min-w-0">
-                          <ProductThumbnail
-                            src={prod.imageUrl}
-                            alt={prod.name}
-                            category={prod.category}
-                            brand={prod.brand}
-                            iconSize={16}
-                            className="w-11 h-11 rounded-xl shrink-0"
-                          />
-                          <div className="min-w-0">
-                            <span className="block text-[11px] font-semibold text-muted">
-                              {prod.brand}
-                            </span>
-                            <strong className="block text-sm font-bold text-ink truncate">
-                              {cleanShortProductName(prod.name)}
-                            </strong>
-                          </div>
-                        </div>
-                        <div className="text-right shrink-0">
-                          <span className="block text-[11px] text-muted line-through">
-                            월 {sim.phaseA.grossSubscription.toLocaleString('ko-KR')}원
-                          </span>
-                          <strong className="text-sm font-black text-accent">
-                            {active ? '✓ ' : ''}체감 월{' '}
-                            {sim.phaseA.afterLifeCareEffective.toLocaleString('ko-KR')}원
-                          </strong>
-                        </div>
-                      </button>
-                    )
-                  })}
-                </div>
+              {/* Desktop-only Quick 0원/특가 Real Model Proof Pills (Natural Un-truncated Korean Names!) */}
+              <div className="hidden lg:flex flex-wrap items-center gap-2 pt-1 tabular-nums">
+                {heroZeroFeeHighlights.map((prod) => {
+                  const term: SubscriptionTerm =
+                    prod.monthly60 !== null && prod.monthly60 > 0 ? 60 : 36
+                  const baseFee =
+                    term === 60 ? (productFee(prod, term)) : (productFee(prod, term))
+                  const previewUnits: LifeCareUnits =
+                    baseFee <= 30000
+                      ? { q40: 0, q50: 0, q60: 1 }
+                      : { q40: 0, q50: 0, q60: 2 }
+                  const sim = calculateBenefitSimulation({
+                    cart: [{ productId: prod.id, term, quantity: 1 }],
+                    products: [prod],
+                    lifeCare: previewUnits,
+                    cardEnabled: false,
+                    coverShortfallWithLivingSpend: false,
+                    policy,
+                  })
+                  const active = selectedCart.some((c) => c.productId === prod.id)
+                  const pillName =
+                    HERO_PILL_NAMES[prod.id] ??
+                    `${prod.brand} ${cleanShortProductName(prod.name)}`
+                  return (
+                    <button
+                      key={prod.id}
+                      type="button"
+                      onClick={() => onToggleSelectProduct(prod.id, term)}
+                      className={`h-9 px-3.5 rounded-full border text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
+                        active
+                          ? 'bg-surface border-surface text-ink'
+                          : 'bg-obsidian-card/85 hover:bg-obsidian-card border-obsidian-rule text-on-ink'
+                      }`}
+                    >
+                      <span>{pillName}</span>
+                      <span className={active ? 'text-accent font-black' : 'text-accent-rule font-extrabold'}>
+                        체감 월 {sim.phaseA.afterLifeCareEffective.toLocaleString('ko-KR')}원
+                      </span>
+                    </button>
+                  )
+                })}
               </div>
             </div>
 
-            {/* Right Column (and Immediate Next Block on Mobile): Clean 10-Second Consultation Form */}
-            <div className="lg:col-span-6">
+            {/* Single Unified Pure-White Consultation Card (Works 100% on Both Mobile & Desktop!) */}
+            <div className="lg:col-span-5">
               <InlineQuickConsultForm
                 selectedCart={selectedCart}
                 products={eligibleProducts}
@@ -422,20 +422,23 @@ export function MetaAdShowroomHero({
         </div>
       </section>
 
-      {/* SECTION 2 (COOL ICE-SLATE BAND): Clean Popular Appliance Gallery */}
+      {/* SECTION 2 (COOL ICE-SLATE BAND): Tempting Popular Appliance Gallery */}
       <section
         id="meta-best-grid"
         aria-label="인기 구독 가전 월 체감가"
         className="bg-paper border-t border-rule py-10 sm:py-14 scroll-mt-14"
       >
-        <div className="max-w-[1120px] mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
+        <div className="max-w-[1140px] mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
+              <span className="block text-xs font-extrabold text-accent mb-1">
+                실시간 인기 모델 · 사전예약 최대 38만 원 지원
+              </span>
               <h3 className="text-xl sm:text-2xl font-black text-ink tracking-tight">
                 인기 구독 가전 월 체감가
               </h3>
               <p className="text-xs sm:text-sm text-ink-2 mt-1">
-                원하는 모델을 선택하면 위 상담 신청에 자동으로 담깁니다.
+                마음에 드는 모델을 담으면 위 상담 신청에 자동 반영됩니다.
               </p>
             </div>
 
@@ -526,8 +529,7 @@ export function MetaAdShowroomHero({
               {displayed.map((product, idx) => {
                 const term: SubscriptionTerm =
                   product.monthly60 !== null && product.monthly60 > 0 ? 60 : 36
-                const baseFee =
-                  term === 60 ? (product.monthly60 ?? 0) : (product.monthly36 ?? 0)
+                const baseFee = productFee(product, term)
                 const defaultUnits: LifeCareUnits =
                   baseFee <= 30000
                     ? { q40: 0, q50: 0, q60: 1 }
@@ -542,6 +544,7 @@ export function MetaAdShowroomHero({
                 })
                 const isSelected = selectedCart.some((c) => c.productId === product.id)
                 const itemNetMonthly = singleSim.phaseA.afterLifeCareEffective
+                const isZeroFeel = itemNetMonthly === 0
 
                 return (
                   <article
@@ -564,14 +567,22 @@ export function MetaAdShowroomHero({
                         priority={idx < 4}
                         className="aspect-[4/3] w-full border-b border-rule/70"
                       />
-                      {isSelected && (
-                        <span className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full bg-ink text-on-ink text-[10.5px] font-bold">
+                      {isSelected ? (
+                        <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-ink text-on-ink text-[10.5px] font-extrabold">
                           선택됨
                         </span>
-                      )}
+                      ) : isZeroFeel ? (
+                        <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-accent text-accent-ink text-[10.5px] font-extrabold">
+                          체감 월 0원
+                        </span>
+                      ) : idx < 3 && activeFilter === 'all' && !isSearching ? (
+                        <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-obsidian/85 text-on-ink text-[10.5px] font-extrabold">
+                          인기 BEST
+                        </span>
+                      ) : null}
                     </div>
 
-                    <div className="p-3.5 sm:p-4 flex flex-col flex-1 gap-2.5 min-w-0">
+                    <div className="p-3.5 sm:p-4 flex flex-col flex-1 gap-2 min-w-0">
                       <div className="space-y-0.5 min-w-0">
                         <span className="block text-[11px] font-bold text-muted">
                           {product.brand}
@@ -582,13 +593,16 @@ export function MetaAdShowroomHero({
                         >
                           {cleanShortProductName(product.name)}
                         </h4>
+                        <span className="block text-[11px] font-medium text-ink-2 truncate">
+                          {product.careTags[1] ?? product.careTags[0] ?? '무상 A/S·정기 케어 포함'}
+                        </span>
                       </div>
 
                       <div className="mt-auto pt-2 border-t border-rule/80 tabular-nums">
                         <span className="block text-[11px] text-muted line-through">
                           기본 월 {singleSim.phaseA.grossSubscription.toLocaleString('ko-KR')}원
                         </span>
-                        <strong className="block text-[15.5px] sm:text-lg font-black text-accent mt-0.5">
+                        <strong className="block text-base sm:text-lg font-black text-accent mt-0.5">
                           체감 월 {itemNetMonthly.toLocaleString('ko-KR')}원
                         </strong>
                       </div>
@@ -610,7 +624,7 @@ export function MetaAdShowroomHero({
                           }}
                           className={`h-9 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1 transition-colors cursor-pointer whitespace-nowrap ${
                             isSelected
-                              ? 'bg-ink text-on-ink'
+                              ? 'bg-accent text-accent-ink'
                               : 'bg-field hover:bg-field-hover text-ink'
                           }`}
                         >
@@ -629,9 +643,9 @@ export function MetaAdShowroomHero({
                             })
                             onConsultProduct(product.id, term)
                           }}
-                          className="h-9 rounded-xl bg-surface hover:bg-field border border-rule-strong text-ink text-xs font-bold inline-flex items-center justify-center transition-colors cursor-pointer whitespace-nowrap"
+                          className="h-9 rounded-xl bg-ink hover:bg-ink-hover text-on-ink text-xs font-bold inline-flex items-center justify-center transition-colors cursor-pointer whitespace-nowrap"
                         >
-                          <span>바로 신청</span>
+                          <span>혜택 신청</span>
                         </button>
                       </div>
                     </div>
@@ -656,28 +670,44 @@ export function MetaAdShowroomHero({
         </div>
       </section>
 
-      {/* SECTION 3 (PURE WHITE BAND): Simple 3-Tab Core Benefit Summary + Optional Clean Calculator Drawer */}
+      {/* SECTION 3 (PURE WHITE BAND): High-Hook 3-Benefit Architecture + Optional Simple Calculator Drawer */}
       <section
         aria-label="하이마트 가전구독 핵심 혜택"
         className="bg-surface border-t border-rule py-10 sm:py-14"
       >
-        <div className="max-w-[1120px] mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+        <div className="max-w-[1140px] mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
           <div className="max-w-xl space-y-1">
+            <span className="inline-flex items-center gap-1 text-xs font-extrabold text-accent">
+              <Sparkles size={13} aria-hidden="true" />
+              <span>사전예약 고객 전용 특전</span>
+            </span>
             <h3 className="text-xl sm:text-2xl font-black text-ink tracking-tight">
-              왜 하이마트 가전구독인가요?
+              왜 경기광주점 가전구독인가요?
             </h3>
             <p className="text-xs sm:text-sm text-ink-2">
-              복잡한 조건 없이 핵심 혜택 3가지만 확인해 보세요.
+              일시불·일반 렌탈과 다른 3가지 결정적 혜택을 확인해 보세요.
             </p>
           </div>
 
-          {/* Clean 3-Tab Benefit Switcher (1 Clean Surface at a Time — Zero Box Clutter) */}
           <div className="space-y-3">
             <div
               role="tablist"
               aria-label="3대 핵심 혜택 탭"
               className="grid grid-cols-3 gap-1 p-1 rounded-2xl bg-field max-w-lg"
             >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={whyTab === 'cash'}
+                onClick={() => setWhyTab('cash')}
+                className={`h-10 rounded-xl text-xs sm:text-[13px] font-bold transition-colors cursor-pointer whitespace-nowrap ${
+                  whyTab === 'cash'
+                    ? 'bg-surface text-ink border border-rule font-extrabold'
+                    : 'text-ink-2 hover:text-ink'
+                }`}
+              >
+                최대 38만 원 지원
+              </button>
               <button
                 type="button"
                 role="tab"
@@ -694,19 +724,6 @@ export function MetaAdShowroomHero({
               <button
                 type="button"
                 role="tab"
-                aria-selected={whyTab === 'cash'}
-                onClick={() => setWhyTab('cash')}
-                className={`h-10 rounded-xl text-xs sm:text-[13px] font-bold transition-colors cursor-pointer whitespace-nowrap ${
-                  whyTab === 'cash'
-                    ? 'bg-surface text-ink border border-rule font-extrabold'
-                    : 'text-ink-2 hover:text-ink'
-                }`}
-              >
-                월 최대 6만 원 지원
-              </button>
-              <button
-                type="button"
-                role="tab"
                 aria-selected={whyTab === 'refund'}
                 onClick={() => setWhyTab('refund')}
                 className={`h-10 rounded-xl text-xs sm:text-[13px] font-bold transition-colors cursor-pointer whitespace-nowrap ${
@@ -719,6 +736,17 @@ export function MetaAdShowroomHero({
               </button>
             </div>
 
+            {whyTab === 'cash' && (
+              <div className="rounded-2xl bg-paper p-5 sm:p-7 space-y-2 max-w-3xl">
+                <strong className="block text-base sm:text-lg font-extrabold text-ink">
+                  최대 지원금 38만 원 혜택 + 실적 조건 없는 월 구독료 지원
+                </strong>
+                <p className="text-sm text-ink-2 leading-relaxed break-keep">
+                  온라인 사전예약 고객님께 최대 38만 원 지원금 혜택을 챙겨 드리며, 매달 까다로운 카드 실적을 채우지 않아도 결합 지원으로 체감 구독료를 월 0원까지 낮춰 드립니다.
+                </p>
+              </div>
+            )}
+
             {whyTab === 'care' && (
               <div className="rounded-2xl bg-paper p-5 sm:p-7 space-y-2 max-w-3xl">
                 <strong className="block text-base sm:text-lg font-extrabold text-ink">
@@ -730,21 +758,10 @@ export function MetaAdShowroomHero({
               </div>
             )}
 
-            {whyTab === 'cash' && (
-              <div className="rounded-2xl bg-paper p-5 sm:p-7 space-y-2 max-w-3xl">
-                <strong className="block text-base sm:text-lg font-extrabold text-ink">
-                  까다로운 전월 카드 실적 조건 없이 매달 현금 지원
-                </strong>
-                <p className="text-sm text-ink-2 leading-relaxed break-keep">
-                  매달 카드를 30만~70만 원씩 강제로 쓰지 않아도 결합 구좌(1~2구좌)만으로 매월 2만~최대 6만 원씩 현금 지원금이 입금되어 체감 구독료를 월 0원까지 낮춰 드립니다.
-                </p>
-              </div>
-            )}
-
             {whyTab === 'refund' && (
               <div className="rounded-2xl bg-paper p-5 sm:p-7 space-y-2 max-w-3xl">
                 <strong className="block text-base sm:text-lg font-extrabold text-ink">
-                  매달 지원금 받고, 만기에는 적립 원금 100% 환급
+                  매달 지원받고, 만기에는 적립 원금 100% 그대로 환급
                 </strong>
                 <p className="text-sm text-ink-2 leading-relaxed break-keep">
                   90회 적립 납입 후 30개월은 추가 납입 0원으로 거치하며, 상조 미이용 후 120개월 만기 해약 시 납입 원금 100%(1구좌 최대 540만 원, 2구좌 최대 1,080만 원)를 전액 돌려받습니다.
@@ -753,7 +770,7 @@ export function MetaAdShowroomHero({
             )}
           </div>
 
-          {/* Optional Clean Expandable Simple Calculator (Hidden by Default -> Zero Clutter!) */}
+          {/* Optional Clean Expandable Simple Calculator */}
           <div
             id="mini-benefit-calculator"
             className="max-w-3xl rounded-2xl border border-rule bg-surface overflow-hidden"
@@ -872,7 +889,7 @@ export function MetaAdShowroomHero({
                             active ? 'bg-ink text-on-ink' : 'bg-field text-ink-2'
                           }`}
                         >
-                          {prod.brand} {cleanShortProductName(prod.name).slice(0, 10)}
+                          {HERO_PILL_NAMES[prod.id] ?? `${prod.brand} ${cleanShortProductName(prod.name)}`}
                         </button>
                       )
                     })}
@@ -939,7 +956,7 @@ export function MetaAdShowroomHero({
         aria-label="자주 묻는 질문"
         className="bg-paper border-t border-rule pt-10 pb-4 sm:pt-12 sm:pb-6"
       >
-        <div className="max-w-[1120px] mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
+        <div className="max-w-[1140px] mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
           <h3 className="text-lg sm:text-xl font-black text-ink">자주 묻는 질문</h3>
 
           <div className="rounded-2xl bg-surface border border-rule divide-y divide-rule px-5">
@@ -975,4 +992,8 @@ export function MetaAdShowroomHero({
       </section>
     </div>
   )
+}
+
+function productFee(product: ProductItem, term: SubscriptionTerm): number {
+  return term === 60 ? (product.monthly60 ?? 0) : (product.monthly36 ?? 0)
 }

@@ -14,6 +14,8 @@ describe('V4.0 Enterprise Pure-White & Cool-Slate Clean Consultation Landing', (
     expect(metaHeroSource).not.toContain('릴스 1~3편에서 보신')
 
     expect(metaHeroSource).toContain('새 가전 초기 비용 0원,')
+    expect(metaHeroSource).toContain('38만 원')
+    expect(metaHeroSource).toContain('HERO_STAGE_DATA_URI')
     expect(metaHeroSource).toContain('InlineQuickConsultForm')
     expect(metaHeroSource).toContain('3대 핵심 혜택 탭')
     expect(metaHeroSource).toContain('id="mini-benefit-calculator"')
